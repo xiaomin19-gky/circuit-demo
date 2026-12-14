@@ -1,0 +1,1775 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一阶电路的全响应及三要素 · 闯关式 POE 沉浸实验</title>
+<style>
+:root{
+  --ink:#123047;--sub:#48657a;--mute:#7d95a6;--line:#c9d9e3;--line2:#e0ebf2;
+  --paper:#f2f8fb;--page:#eaf1f6;--card:#ffffff;
+  --teal:#0b6b8f;--teal-w:#e1f0f6;
+  --charge:#1f6feb;--charge-w:#e8f1fe;
+  --dis:#df5a22;--dis-w:#fdeee6;
+  --ok:#1a8567;--ok-w:#e3f4ec;
+  --bad:#b4482b;--bad-w:#fdeee8;
+  --wire:#9a7b52;--sym:#173b52;--sym-fill:#ffffff;
+  --radius:18px;--shadow:0 1px 2px rgba(18,48,71,.05),0 10px 34px rgba(18,48,71,.07);
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560' viewBox='0 0 560 560'%3E%3Cg fill='none' stroke='%232e6a8a' stroke-opacity='.075' stroke-width='1'%3E%3Cpath d='M0 40H560M0 80H560M0 120H560M0 160H560M0 200H560M0 240H560M0 280H560M0 320H560M0 360H560M0 400H560M0 440H560M0 480H560M0 520H560M40 0V560M80 0V560M120 0V560M160 0V560M200 0V560M240 0V560M280 0V560M320 0V560M360 0V560M400 0V560M440 0V560M480 0V560M520 0V560'/%3E%3C/g%3E%3Cg fill='none' stroke='%231f6feb' stroke-opacity='.13' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M0 160H96Q112 160 112 144V80H224Q240 80 240 96V240H352Q368 240 368 224V120H488Q504 120 504 136V280H560'/%3E%3Cpath d='M0 400H72Q88 400 88 416V480H208Q224 480 224 464V360H336Q352 360 352 376V520H472Q488 520 488 504V400H560'/%3E%3Cpath d='M280 0V56Q280 72 296 72H400Q416 72 416 88V160'/%3E%3C/g%3E%3Cg fill='none' stroke='%230b6b8f' stroke-opacity='.16' stroke-width='2'%3E%3Ccircle cx='112' cy='80' r='6'/%3E%3Ccircle cx='240' cy='240' r='6'/%3E%3Ccircle cx='368' cy='120' r='6'/%3E%3Ccircle cx='88' cy='480' r='6'/%3E%3Ccircle cx='224' cy='360' r='6'/%3E%3Ccircle cx='352' cy='520' r='6'/%3E%3Ccircle cx='416' cy='88' r='6'/%3E%3C/g%3E%3Cg fill='%230b6b8f' fill-opacity='.07'%3E%3Crect x='248' y='248' width='64' height='64' rx='6'/%3E%3Crect x='392' y='392' width='48' height='48' rx='4'/%3E%3C/g%3E%3C/svg%3E") 0 0/560px 560px fixed,
+  radial-gradient(1100px 500px at 84% -8%,#d9eaf3 0%,transparent 60%),
+  radial-gradient(900px 460px at -8% 6%,#e4eff5 0%,transparent 60%),var(--page);
+  color:var(--ink);font:19px/1.75 ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+.page{width:min(1280px,100% - 44px);margin:0 auto;padding:34px 0 70px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* hero */
+.hero{padding:6px 4px 24px}
+.hero-tag{display:inline-block;font-size:16px;letter-spacing:.06em;color:var(--teal);background:var(--teal-w);
+  border:1px solid #bcd9e6;padding:6px 15px;border-radius:999px;font-weight:700}
+.hero h1{font-size:clamp(38px,4.8vw,62px);line-height:1.16;margin:16px 0 10px;letter-spacing:-.015em;font-weight:820}
+.hero-sub{margin:0;color:var(--sub);max-width:960px;font-size:21px}
+.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.hero-meta span{font-size:16.5px;color:var(--sub);background:var(--paper);border:1px solid var(--line);padding:5px 13px;border-radius:10px}
+.hero-meta .progress-pill{color:var(--teal);background:var(--teal-w);border-color:#bcd9e6;font-weight:750}
+
+/* interaction checklist — the whole task map at a glance */
+.checklist{padding:18px 22px 16px;margin:0 0 16px}
+.cl-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.cl-head h2{font-size:24px;margin:0}
+.cl-head p{margin:4px 0 0;color:var(--sub);font-size:16px}
+.cl-toggle{font:inherit;font-size:15px;font-weight:750;border:1px solid var(--line);background:var(--paper);
+  color:var(--sub);border-radius:9px;padding:7px 13px;cursor:pointer;white-space:nowrap}
+.cl-msg{font-size:15px;color:var(--bad);margin:8px 0 0}
+.cl-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin-top:14px}
+.cl-item{text-align:left;font:inherit;cursor:pointer;border:1.5px solid var(--line);background:var(--paper);
+  border-radius:13px;padding:12px 13px;transition:.18s;min-width:0}
+.cl-item:hover{border-color:#9fcac6;background:#fff}
+.cl-item.is-current{border-color:var(--teal);background:var(--teal-w);box-shadow:0 0 0 3px rgba(11,124,132,.10)}
+.cl-item.is-done{border-color:#b8e2d1;background:var(--ok-w)}
+.cl-item.locked{opacity:.58;cursor:not-allowed}
+.cl-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.cl-no{font-size:14px;font-weight:850;color:var(--teal)}
+.cl-state{font-size:13.5px;font-weight:800;color:var(--mute);white-space:nowrap}
+.cl-item.is-done .cl-state{color:var(--ok)}
+.cl-name{display:block;font-size:18px;font-weight:800;margin:3px 0 4px;line-height:1.35}
+.cl-task{display:block;font-size:15px;color:var(--sub);line-height:1.55;min-height:46px}
+.cl-steps{display:flex;gap:5px;margin-top:9px}
+.cl-step{flex:1;text-align:center;font-size:13px;font-weight:850;color:var(--mute);background:#fff;
+  border:1px solid var(--line2);border-radius:6px;padding:3px 0}
+.cl-step.ok{background:var(--ok-w);border-color:#b8e2d1;color:var(--ok)}
+.cl-step.now{background:var(--teal);border-color:var(--teal);color:#fff}
+.cl-report{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  margin-top:11px;padding:11px 14px;border-radius:11px;border:1.5px dashed var(--line);
+  background:var(--paper);cursor:pointer}
+.cl-report.unlocked{border-style:solid;border-color:#b8e2d1;background:var(--ok-w)}
+.cl-report b{font-size:17px}
+.cl-report span{font-size:15px;color:var(--sub)}
+.cl-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}
+.cl-tool{font-size:15px;color:var(--sub);background:#fff;border:1px solid var(--line2);border-radius:999px;padding:5px 12px;transition:.18s}
+.cl-tool.now{border-color:var(--teal);background:var(--teal-w);color:var(--teal);font-weight:800}
+.checklist.collapsed .cl-grid,.checklist.collapsed .cl-report,.checklist.collapsed .cl-tools{display:none}
+
+/* step guide — always tells the learner what to do next */
+.guide{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin:2px 0 16px;padding:14px 22px;border-radius:var(--radius);
+  background:#fff;border:1.5px solid var(--teal);box-shadow:0 8px 26px rgba(11,107,143,.12)}
+.guide-step{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.guide-num{font-size:15px;font-weight:850;color:#fff;background:var(--teal);padding:6px 14px;border-radius:999px;white-space:nowrap}
+.guide-label{font-size:17px;color:var(--sub);font-weight:700}
+.guide-action{font-size:20px;font-weight:850;color:var(--ink)}
+.guide-hint{margin:0;font-size:14px;color:var(--mute)}
+
+/* progressive reveal — only the current step's workspace is visible */
+.phase-gated{display:none;animation:gateIn .34s ease both}
+@keyframes gateIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body[data-focus="experiment"] .gate-experiment{display:block}
+body[data-focus="result"] .gate-experiment{display:block}
+body[data-focus="report"] .gate-report{display:block}
+
+/* core formula banner */
+.formula-bar{display:grid;grid-template-columns:190px 1fr;gap:8px 28px;align-items:center;
+  margin:2px 0 22px;padding:18px 28px;border-radius:var(--radius);color:#fff;
+  background:linear-gradient(120deg,#0b2b45,#124e6d 52%,#0b6b8f);
+  box-shadow:0 12px 32px rgba(11,75,105,.20)}
+.fb-tag{display:inline-block;font-size:14px;letter-spacing:.12em;color:#a7e6de;
+  border:1px solid #358f93;padding:3px 11px;border-radius:999px;font-weight:700}
+.fb-title{font-size:23px;font-weight:820;margin-top:9px;line-height:1.25}
+.fb-formula{font-size:clamp(22px,2.5vw,33px);font-weight:700;white-space:nowrap;overflow-x:auto;
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.01em;padding-bottom:2px}
+.fb-formula sup{font-size:.6em}
+.f-inf{color:#7fe3d2}.f-u0{color:#9ccbff}.f-tau{color:#ffc583}
+.fb-keys{grid-column:2;display:flex;gap:22px;flex-wrap:wrap;font-size:15px;color:#d2ebe9}
+.fb-keys i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.k-u0{background:#9ccbff}.k-inf{background:#7fe3d2}.k-tau{background:#ffc583}
+
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(380px,.85fr);gap:22px;align-items:start}
+.col-main,.col-side{display:flex;flex-direction:column;gap:22px;min-width:0}
+
+/* stage */
+.stage{padding:0;overflow:hidden}
+.stage-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:16px 22px;border-bottom:1px solid var(--line2)}
+.stage-title{font-size:18px;color:var(--sub);font-weight:700}
+.big-state{font-size:clamp(26px,3vw,38px);font-weight:850;letter-spacing:-.01em}
+body[data-mode=charge] .big-state{color:var(--charge)}
+body[data-mode=discharge] .big-state{color:var(--dis)}
+.big-state small{display:block;font-size:16px;font-weight:600;color:var(--sub);letter-spacing:0;margin-top:2px}
+.circuit-wrap{position:relative;background:linear-gradient(#fdfffe,#f7fbf9)}
+.circuit{width:100%;height:auto;display:block}
+.stage-foot{display:flex;gap:22px;flex-wrap:wrap;padding:12px 22px 16px;border-top:1px solid var(--line2);font-size:16px;color:var(--sub)}
+.stage-foot i{display:inline-block;width:22px;height:4px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.lg-chg{background:var(--charge)}.lg-dis{background:var(--dis)}.lg-cap{background:var(--teal)}
+
+/* svg schematic */
+.wire{stroke:var(--wire);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.wire.dim{opacity:.32}
+/* single-pole double-throw switch — blade visibly flips charge/discharge */
+.sw-contact{fill:var(--card);stroke:var(--sym);stroke-width:2.6}
+.sw-blade{fill:none;stroke-width:3.6;stroke-linecap:round;transition:stroke .25s}
+body[data-mode=charge] .sw-blade{stroke:var(--charge)}
+body[data-mode=discharge] .sw-blade{stroke:var(--dis)}
+.sw-tag{font:700 15px ui-sans-serif,system-ui,"PingFang SC",sans-serif;transition:opacity .25s}
+.sw-tag-chg{fill:var(--charge)}
+.sw-tag-dis{fill:var(--dis)}
+body[data-mode=charge] .sw-tag-dis{opacity:.4}
+body[data-mode=discharge] .sw-tag-chg{opacity:.4}
+.node{fill:var(--ink)}
+.sym{fill:var(--sym-fill);stroke:var(--sym);stroke-width:2.6}
+.sym-line{stroke:var(--sym);stroke-width:2.8;fill:none;stroke-linecap:round}
+.lbl{fill:var(--ink);font:600 19px ui-sans-serif,system-ui,"PingFang SC",sans-serif}
+.lbl-sm{fill:var(--sub);font:600 17px ui-sans-serif,system-ui,"PingFang SC",sans-serif}
+.lbl-val{fill:var(--sym);font:700 20px ui-monospace,Monaco,Consolas,monospace}
+.cap-plate{stroke:var(--teal);stroke-width:5;stroke-linecap:round}
+.charge-sign{fill:var(--charge);font:800 22px ui-monospace,monospace}
+.charge-sign.minus{fill:var(--teal)}
+.glow-ring{fill:none;stroke:var(--teal);stroke-width:2;opacity:.25}
+
+/* flowing current */
+.flow{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:7 15;opacity:0}
+body[data-mode=charge] .flow-chg{stroke:var(--charge);opacity:1;animation:dash var(--dur-chg,1.5s) linear infinite}
+body[data-mode=discharge] .flow-dis{stroke:var(--dis);opacity:1;animation:dash var(--dur-dis,.5s) linear infinite}
+body[data-running="1"] .flow{animation-play-state:running}
+body[data-running="0"] .flow{animation-play-state:paused}
+@keyframes dash{to{stroke-dashoffset:-44}}
+.loop-hl{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .3s}
+body[data-mode=charge] .loop-chg{stroke:var(--charge);opacity:.08}
+body[data-mode=discharge] .loop-dis{stroke:var(--dis);opacity:.1}
+
+/* human defib figure */
+.human-box{fill:#fff;stroke:var(--line);stroke-width:2}
+body[data-mode=charge] .human-grp{opacity:.34;transition:opacity .3s}
+body[data-mode=discharge] .human-grp{opacity:1;transition:opacity .3s}
+.body-shape{fill:#eaf3f1;stroke:var(--sym);stroke-width:2.5}
+.head-shape{fill:#eaf3f1;stroke:var(--sym);stroke-width:2.5}
+.heart{fill:var(--dis);stroke:#a8320f;stroke-width:2;transform-box:fill-box;transform-origin:center}
+body[data-mode=discharge][data-running="1"] .heart{animation:beat var(--beat,.9s) ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.5)}26%{transform:scale(1)}40%{transform:scale(1.32)}55%{transform:scale(1)}}
+.pad{fill:#f7d9cf;stroke:var(--dis);stroke-width:2.5}
+.defib-arc{fill:none;stroke:var(--dis);stroke-width:3.5;stroke-linecap:round;opacity:0}
+body[data-mode=discharge][data-running="1"] .defib-arc{opacity:1;stroke-dasharray:6 10;animation:dash .34s linear infinite, arcGlow .9s ease-in-out infinite}
+@keyframes arcGlow{0%,100%{opacity:.35}50%{opacity:1}}
+.chest-glow{fill:var(--dis);opacity:0}
+body[data-mode=discharge][data-running="1"] .chest-glow{animation:chest .9s ease-in-out infinite}
+@keyframes chest{0%,100%{opacity:.04}50%{opacity:.16}}
+
+/* mode tabs */
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 2px}
+.mode-tab{font:inherit;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--sub);
+  border-radius:14px;padding:15px 16px;text-align:left;transition:.18s}
+.mode-tab b{display:block;font-size:24px;font-weight:800;margin-bottom:2px}
+.mode-tab span{font-size:16px}
+.mode-tab[data-mode=charge].is-on{border-color:var(--charge);background:var(--charge-w);color:#124ea8}
+.mode-tab[data-mode=discharge].is-on{border-color:var(--dis);background:var(--dis-w);color:#a8320f}
+
+/* controls */
+.controls{padding:18px 20px 22px}
+.ctrl-row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end}
+.ctrl-group{display:flex;flex-direction:column;gap:7px}
+.ctrl-label{font-size:16px;color:var(--mute);font-weight:700}
+.seg{display:inline-flex;background:#eef3f2;border:1px solid var(--line);border-radius:11px;padding:4px;gap:3px}
+.seg-btn{border:0;background:transparent;color:var(--sub);font:inherit;font-size:17px;font-weight:700;
+  padding:8px 14px;border-radius:8px;cursor:pointer;transition:.16s;white-space:nowrap}
+.seg-btn.is-on{background:#fff;box-shadow:0 1px 4px rgba(16,46,51,.14)}
+[data-ctrl=rchg] .seg-btn.is-on{color:var(--charge)}
+[data-ctrl=rfin] .seg-btn.is-on,[data-ctrl=rbody] .seg-btn.is-on{color:var(--dis)}
+.ctrl-run{margin-top:18px;align-items:center;gap:12px}
+.run-btn,.ghost-btn{font:inherit;font-weight:750;font-size:19px;border-radius:11px;padding:12px 22px;cursor:pointer;transition:.16s}
+.run-btn{border:1px solid var(--teal);background:var(--teal);color:#fff}
+.run-btn:hover{filter:brightness(.95)}
+.run-btn:disabled{opacity:.45;cursor:not-allowed}
+.ghost-btn{border:1px solid var(--line);background:#fff;color:var(--sub)}
+.ghost-btn:hover{border-color:#b9cfcd;color:var(--ink)}
+.speed{margin-left:auto;font-size:16px;color:var(--mute);display:flex;align-items:center;gap:10px}
+.speed input{width:130px;accent-color:var(--teal)}
+.readouts{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:20px}
+.ro{background:var(--paper);border:1px solid var(--line2);border-radius:13px;padding:12px 14px;display:flex;flex-direction:column}
+.ro>span{font-size:15px;color:var(--mute)}
+.ro strong{font-size:36px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.2;margin-top:3px}
+.ro em{font-style:normal;font-size:15px;color:var(--mute)}
+
+.ro.hi{background:linear-gradient(140deg,#fff9ee,#fff);border-color:#f0cd97;
+  box-shadow:inset 0 0 0 1px #f8e2bd,0 4px 14px rgba(198,123,18,.10)}
+.ro.hi>span{color:#a9762b;font-weight:800}
+.ro.hi strong{color:#b56a08}
+.ro.hi em{color:#b56a08;font-weight:750}
+/* scope */
+.scope{padding:18px 20px 16px}
+.scope-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.scope h2{font-size:23px;margin:0}
+.scope-note{font-size:16px;color:var(--mute)}
+.scope-svg{width:100%;height:auto;display:block;margin-top:10px;background:linear-gradient(#fcfffd,#f6fbf9);border:1px solid var(--line2);border-radius:12px}
+.sc-grid line{stroke:#e6efee;stroke-width:1}
+.sc-axis line{stroke:#c2d4d2;stroke-width:1.3}
+.sc-axis text{fill:#7e9a9e;font-size:14px;font-family:ui-monospace,monospace}
+.sc-steady{fill:none;stroke:var(--teal);stroke-width:1.6;stroke-dasharray:7 6;opacity:.5}
+.sc-curve{fill:none;stroke-width:3;stroke-linecap:round}
+body[data-mode=charge] .sc-curve{stroke:var(--charge)}
+body[data-mode=discharge] .sc-curve{stroke:var(--dis)}
+.sc-curve-i{fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round}
+.sc-cursor{stroke:#839da1;stroke-width:1.4;stroke-dasharray:5 4;opacity:.7}
+.sc-pt{fill:var(--dis)}
+.sc-pt-i{fill:var(--ok)}
+.sc-lbl{fill:#4f7074;font-size:15px;font-family:ui-monospace,monospace}
+.sc-lbl-i{fill:#14674e;font-size:15px;font-family:ui-monospace,monospace}
+.sc-chan{fill:#6e8a8e;font-size:15px;font-weight:750;font-family:ui-sans-serif,system-ui,"PingFang SC",sans-serif}
+.sc-divider{stroke:#c2d4d2;stroke-width:1.2;stroke-dasharray:6 5}
+.scope-caption{margin:10px 2px 0;font-size:17px;color:var(--sub)}
+/* in-plot resistor comparison: same axes, previous run kept as a dashed curve */
+.scope-legend{display:none;gap:20px;flex-wrap:wrap;margin:9px 2px 0;font-size:15px;color:var(--sub)}
+.scope-legend i{display:inline-block;width:24px;height:4px;border-radius:2px;margin-right:8px;vertical-align:middle}
+.lg-now{background:var(--charge)}.lg-cmp{background:#e08a2a}
+.sc-compare{fill:none;stroke:#e08a2a;stroke-width:2.8;stroke-dasharray:9 6;stroke-linecap:round;display:none}
+.sc-lbl-cmp{fill:#b56a08;font-size:15px;font-weight:750;font-family:ui-monospace,monospace;display:none}
+body[data-compare="1"] .sc-compare,body[data-compare="1"] .sc-lbl-cmp{display:block}
+body[data-compare="1"] .scope-legend{display:flex}
+/* level 1 (solo voltage channel): hide the current channel so the growing uC curve stays readable */
+body[data-solo="1"] .sc-i,
+body[data-solo="1"] .sc-divider,
+body[data-solo="1"] .sc-curve-i,
+body[data-solo="1"] .sc-pt-i,
+body[data-solo="1"] .sc-lbl-i,
+body[data-solo="1"] .sc-chan-i{display:none}
+
+/* time-constant comparison — two curves in one shared plot */
+.tau-compare{padding:18px 20px 16px}
+.tc-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tc-head h2{font-size:23px;margin:0}
+.tc-note{font-size:16px;color:var(--mute)}
+.tc-legend{display:flex;gap:20px;flex-wrap:wrap;margin:8px 0 2px;font-size:16px;color:var(--sub)}
+.tc-legend i{display:inline-block;width:26px;height:4px;border-radius:2px;margin-right:8px;vertical-align:middle}
+.tc-legend .lg1{background:var(--charge)}
+.tc-legend .lg2{background:var(--dis)}
+.tc-svg{width:100%;height:auto;display:block;margin-top:6px;background:linear-gradient(#fcfffd,#f6fbf9);border:1px solid var(--line2);border-radius:12px}
+.tc-grid{stroke:#e6efee;stroke-width:1}
+.tc-axis{stroke:#c2d4d2;stroke-width:1.3}
+.tc-axis-text{fill:#7e9a9e;font-size:15px;font-family:ui-monospace,monospace}
+.tc-chg{fill:none;stroke:var(--charge);stroke-width:3.2;stroke-linecap:round}
+.tc-dis{fill:none;stroke:var(--dis);stroke-width:3.2;stroke-linecap:round}
+.tc-mark{stroke-width:1.5;stroke-dasharray:5 4}
+.tc-mark-cur{stroke:var(--charge)}
+.tc-mark-alt{stroke:var(--dis)}
+.tc-dot-c{fill:var(--charge)}
+.tc-dot-d{fill:var(--dis)}
+.tc-lab-c{fill:var(--charge);font-size:16px;font-weight:750;font-family:ui-monospace,monospace}
+.tc-lab-d{fill:var(--dis);font-size:16px;font-weight:750;font-family:ui-monospace,monospace}
+.tc-time-c{fill:var(--charge);font-size:15px;font-family:ui-monospace,monospace}
+.tc-time-d{fill:var(--dis);font-size:15px;font-family:ui-monospace,monospace}
+.tc-caption{margin:10px 2px 0;font-size:17px;color:var(--sub)}
+.tc-caption b{color:var(--teal)}
+
+/* fixed 500Ω vs 50kΩ comparison — two paper-style plots */
+.duo-compare{padding:18px 20px 16px;display:none}
+body[data-focus="experiment"] .duo-compare,body[data-focus="result"] .duo-compare{display:block}
+body[data-duo="off"] .duo-compare{display:none}
+.duo-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.duo-head h2{font-size:23px;margin:0}
+.duo-note{font-size:16px;color:var(--mute)}
+.duo-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+.duo-fig{margin:0;min-width:0}
+.duo-fig figcaption{font-size:17px;font-weight:800;text-align:center;margin:4px 0 6px;color:var(--ink)}
+.duo-svg{width:100%;height:auto;display:block;background:linear-gradient(#fcfffd,#f6fbf9);border:1px solid var(--line2);border-radius:12px}
+.duo-gridline{stroke:#e6efee;stroke-width:1}
+.duo-axisline{stroke:#aebfc2;stroke-width:1.4}
+.duo-tick{fill:#6e8a8e;font-size:14px;font-family:ui-monospace,monospace}
+.duo-axistitle{fill:#33484c;font-size:15px;font-weight:800}
+.duo-c-r{fill:none;stroke:#d6452c;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.duo-c-b{fill:none;stroke:#1f6feb;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.duo-tauline{stroke:#7b9095;stroke-width:1.6;stroke-dasharray:6 5}
+.duo-note-r{fill:#c03a24;font-size:15px;font-weight:800}
+.duo-note-b{fill:#1559c0;font-size:15px;font-weight:800}
+.duo-note-tau{fill:#6b8387;font-size:14px;font-family:ui-monospace,monospace}
+.duo-leg-bg{fill:#ffffff;stroke:#c9d8d6;stroke-width:1;opacity:.94}
+.duo-leg-txt{fill:#33484c;font-size:14px}
+.duo-cap{margin:10px 2px 0;font-size:16px;color:var(--sub);line-height:1.6}
+.duo-cap b{color:var(--teal)}
+
+/* ===== QUEST PANEL ===== */
+.quest{padding:0;overflow:hidden;position:sticky;top:18px}
+.quest-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line2)}
+.quest-top h2{font-size:23px;margin:0}
+.quest-top .qcount{font-size:16px;color:var(--teal);font-weight:750;background:var(--teal-w);padding:4px 12px;border-radius:999px}
+.qmap{display:grid;grid-template-columns:repeat(5,1fr);padding:15px 14px 12px;border-bottom:1px solid var(--line2);background:var(--paper)}
+.qmap-step{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;cursor:pointer;min-width:0}
+.qmap-step.locked{cursor:not-allowed;opacity:.5}
+.qmap-step:not(:last-child)::after{content:"";position:absolute;top:16px;left:calc(50% + 19px);right:calc(-50% + 19px);height:3px;background:var(--line)}
+.qmap-step.is-done:not(:last-child)::after{background:var(--ok)}
+.qmap-dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:850;
+  background:#e3eceb;color:var(--mute);border:2px solid transparent;position:relative;z-index:1;transition:.18s}
+.qmap-step.is-current .qmap-dot{background:var(--teal);color:#fff;box-shadow:0 0 0 4px var(--teal-w)}
+.qmap-step.is-done .qmap-dot{background:var(--ok);color:#fff}
+.qmap-label{font-size:13.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-align:center}
+.qmap-step.is-current .qmap-label{color:var(--teal);font-weight:750}
+
+.phase-bar{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line2)}
+.phase-pill{text-align:center;padding:11px 4px;font-size:17px;font-weight:750;color:var(--mute);border-bottom:2px solid transparent}
+.phase-pill.on{color:var(--teal);border-bottom-color:var(--teal);background:var(--teal-w)}
+.phase-pill.ok{color:var(--ok)}
+.quest-body{padding:20px 22px 6px;min-height:470px}
+.quest-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.lv-pill{font-size:16px;font-weight:800;color:var(--teal);background:var(--teal-w);padding:4px 12px;border-radius:999px}
+.lv-status{font-size:16px;color:var(--mute)}
+.lv-status.done{color:var(--ok);font-weight:750}
+.quest-title{font-size:30px;line-height:1.3;margin:8px 0 8px;letter-spacing:-.01em}
+.quest-story{font-size:18px;color:var(--sub);margin:0 0 18px}
+.bet-title{font-size:18px;font-weight:800;color:var(--ink);background:linear-gradient(90deg,var(--teal-w),transparent);
+  border-left:4px solid var(--teal);padding:8px 12px;border-radius:0 9px 9px 0;margin-bottom:12px}
+.q{border:1px solid var(--line2);border-radius:13px;padding:14px 16px;margin-bottom:14px;background:var(--paper)}
+.q>p{margin:0 0 11px;font-size:18px;font-weight:700}
+.q label{display:block;font-size:17px;color:var(--sub);padding:9px 10px;border-radius:8px;cursor:pointer;transition:.14s}
+.q label:hover{background:#eaf4f3}
+.q label:has(input:checked){background:var(--teal-w);color:var(--ink);font-weight:650}
+.q input[type=radio]{accent-color:var(--teal);margin-right:9px;width:17px;height:17px}
+.q textarea{width:100%;min-height:80px;margin-top:5px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit;font-size:17px;resize:vertical;color:var(--ink)}
+.explain-meter{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-top:9px;font-size:15px;color:var(--mute)}
+.explain-meter b{font-variant-numeric:tabular-nums;color:var(--sub)}
+.explain-meter.good b{color:var(--ok)}
+.explain-meter.bad b{color:var(--bad)}
+.explain-meter .em-bar{flex:1;min-width:80px;height:6px;background:var(--line2);border-radius:999px;overflow:hidden}
+.explain-meter .em-bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .25s}
+.explain-meter.good .em-bar i{background:var(--ok)}
+.explain-meter.bad .em-bar i{background:var(--bad)}
+.wide-btn{width:100%;text-align:center;margin-top:4px}
+.quest-tip{font-size:15px;color:var(--mute);margin:10px 2px 0}
+.quest-msg{font-size:16px;color:var(--bad);min-height:18px;margin:8px 2px 0}
+.your-bet{font-size:17px;background:var(--teal-w);border:1px solid #bcd9e6;border-radius:11px;padding:11px 14px;margin-bottom:14px}
+.your-bet b{color:var(--teal)}
+.observe-task{font-size:18px;color:var(--sub);background:#f2f8f6;border:1px dashed var(--line);border-radius:11px;padding:12px 14px;margin-bottom:14px}
+.verdict{font-size:17px;font-weight:800;border-radius:11px;padding:11px 14px;margin-bottom:14px;line-height:1.6}
+.verdict.ok{background:var(--ok-w);color:#14674e;border:1px solid #b8e2d1}
+.verdict.bad{background:var(--bad-w);color:#9c3c20;border:1px solid #f2c8b7}
+
+/* prediction vs measured contrast — salient cognitive-conflict chart */
+.contrast{margin-bottom:14px;border-radius:14px;overflow:hidden;border:2px solid var(--bad);
+  background:linear-gradient(160deg,#fff6f2,#fff);box-shadow:0 6px 22px rgba(180,72,43,.14);
+  animation:contrastIn .5s cubic-bezier(.2,.85,.25,1) both}
+.contrast.ok{border-color:var(--ok);background:linear-gradient(160deg,#f0fbf5,#fff);box-shadow:0 6px 22px rgba(31,138,109,.12)}
+@keyframes contrastIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.contrast-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px;
+  background:linear-gradient(100deg,#b4482b,#dc4e28);color:#fff}
+.contrast.ok .contrast-head{background:linear-gradient(100deg,#1f8a6d,#25a37e)}
+.contrast-badge{font-size:17px;font-weight:850;padding:4px 11px;background:rgba(255,255,255,.2);border-radius:8px;white-space:nowrap}
+.contrast-title{font-size:16px;font-weight:750;opacity:.97}
+.contrast-body{padding:14px}
+.crow{display:grid;grid-template-columns:88px 1fr 96px;align-items:center;gap:10px;margin:9px 0}
+.crow-label{font-size:15px;font-weight:750;color:var(--sub)}
+.crow-barwrap{height:22px;background:#f2e5de;border-radius:6px;overflow:hidden}
+.contrast.ok .crow-barwrap{background:#e1f1e9}
+.crow-bar{height:100%;border-radius:6px;width:0;transition:width .75s cubic-bezier(.2,.85,.25,1)}
+.crow.pred .crow-bar{background:repeating-linear-gradient(45deg,#e39478,#e39478 8px,#dc7f60 8px,#dc7f60 16px)}
+.crow.actual .crow-bar{background:linear-gradient(90deg,#2aa579,#1f8a6d)}
+.crow-val{font-size:19px;font-weight:850;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.crow.pred .crow-val{color:var(--bad)}
+.crow.actual .crow-val{color:var(--ok)}
+.contrast-gap{margin-top:13px;padding:11px 13px;background:#fff0e9;border:1px dashed #ecc4b2;border-radius:10px;
+  font-size:16px;line-height:1.65;color:#8f3520}
+.contrast-ratio{display:inline-block;font-size:29px;font-weight:900;color:var(--bad);margin-right:9px;
+  vertical-align:-2px;letter-spacing:-.02em}
+.contrast-gap b{color:var(--bad)}
+/* path variant */
+.cpath{display:flex;flex-direction:column;gap:9px;margin:3px 0}
+.cpath-row{display:flex;align-items:flex-start;gap:11px;padding:11px 13px;border-radius:10px;font-size:17px;font-weight:700;line-height:1.5}
+.cpath-row.pred{background:#fff0e9;color:#8f3520;border:1px solid #f0cdbc}
+.cpath-row.actual{background:#e9f7f0;color:#14674e;border:1px solid #bfe4d2}
+.cpath-ic{font-size:22px;font-weight:900;line-height:1.2}
+.obs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.obs-cell{background:var(--paper);border:1px solid var(--line2);border-radius:10px;padding:10px 12px}
+.obs-cell span{font-size:14px;color:var(--mute);display:block}
+.obs-cell b{font-size:22px;font-variant-numeric:tabular-nums}
+.evidence{background:var(--paper);border:1px solid var(--line2);border-left:4px solid var(--dis);border-radius:0 10px 10px 0;
+  padding:12px 14px;font-size:17px;color:var(--sub);margin-bottom:14px}
+.evidence b{color:var(--dis)}
+.quest-foot{display:flex;justify-content:space-between;gap:12px;padding:14px 22px 20px;border-top:1px solid var(--line2)}
+
+/* report */
+.report{margin-top:22px;padding:22px}
+.report-head{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.report-head h2{font-size:26px;margin:0}
+.report-head p{margin:5px 0 0;color:var(--sub);font-size:17px}
+.report-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.report-actions input[type=text]{font:inherit;font-size:17px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;width:140px}
+.report-actions .run-btn{padding:12px 18px;font-size:18px}
+.report-actions .ghost-btn{padding:12px 16px;font-size:18px}
+.report-out{width:100%;min-height:280px;margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+  font:16px/1.75 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--ink);background:var(--paper);resize:vertical;white-space:pre-wrap}
+.report-lock{margin-top:16px;padding:13px 16px;border-radius:11px;background:#f2f6f5;border:1px dashed var(--line);
+  color:var(--sub);font-size:16px;font-weight:650}
+.report-lock.unlocked{background:var(--ok-w);border:1px solid #b8e2d1;color:#14674e}
+.report-lock.unlocked::before{content:"✓ ";}
+.bridge{margin-top:16px;padding:15px 18px;border-radius:12px;border:1px solid #b9d9e8;
+  background:linear-gradient(120deg,#f0f8fc,#fff)}
+.bridge h3{font-size:19px;margin:0 0 8px;color:var(--teal)}
+.bridge ol{margin:0;padding-left:22px;font-size:16px;color:var(--sub);line-height:1.85}
+.bridge b{color:var(--ink)}
+.report-out:disabled{background:#f7faf9;color:var(--mute)}
+/* final full-cycle waveform: 0–8s charge + instant discharge */
+.fullwave{margin-top:22px;padding:20px 22px 16px;display:none}
+body[data-focus="report"] .fullwave{display:block}
+.fw-head h2{font-size:24px;margin:0;text-align:center}
+.fw-note{text-align:center;font-size:16px;color:var(--mute);margin:6px 0 2px}
+.fw-svg{width:100%;height:auto;display:block;margin-top:8px;background:linear-gradient(#fcfffd,#f6fbf9);border:1px solid var(--line2);border-radius:12px}
+.fw-grid{stroke:#e6efee;stroke-width:1}
+.fw-axis{stroke:#aebfc2;stroke-width:1.4}
+.fw-tick{fill:#5f7a7e;font-size:15px;font-family:ui-monospace,monospace}
+.fw-axistitle{fill:#33484c;font-size:17px;font-weight:800}
+.fw-curve{fill:none;stroke:#1f6feb;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.fw-discharge{stroke:#c0392b;stroke-width:2;stroke-dasharray:5 4}
+.fw-note-r{fill:#c0392b;font-size:17px;font-weight:750}
+.fw-note-b{fill:#1559c0;font-size:17px;font-weight:750}
+.fw-cap{margin:10px 2px 0;font-size:16px;color:var(--sub);line-height:1.65;text-align:center}
+.fw-cap b{color:var(--teal)}
+/* ===== state-machine shell ===== */
+.statusbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  margin:0 0 14px;padding:12px 20px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.sb-left{font-size:19px;font-weight:850;color:var(--teal)}
+.sb-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:17px;color:var(--sub)}
+.sb-task{font-weight:850;color:var(--ink);background:var(--teal-w);padding:5px 13px;border-radius:9px}
+.teacher-btn{font:inherit;font-size:15px;font-weight:750;border:1px solid var(--line);background:var(--paper);
+  color:var(--sub);border-radius:9px;padding:6px 12px;cursor:pointer}
+.flow-steps{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.flow-step{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--mute);border:1px solid var(--line2);
+  border-radius:999px;padding:5px 13px;background:var(--paper)}
+.flow-step b{font-size:16px}
+.flow-step.on{color:var(--teal);border-color:var(--teal);background:var(--teal-w);font-weight:850}
+.flow-step.ok{color:var(--ok);border-color:#b8e2d1;background:var(--ok-w);font-weight:750}
+/* dark scope screen before observation */
+.scope{position:relative}
+.scope-dark{position:absolute;left:20px;right:20px;top:62px;bottom:52px;z-index:6;border-radius:12px;
+  background:linear-gradient(140deg,#16242d,#243540);color:#9fb4bf;display:flex;align-items:flex-end;justify-content:flex-start;
+  flex-direction:column;gap:4px;text-align:right;padding:12px 16px;font-size:21px;font-weight:800;letter-spacing:.06em;
+  transition:opacity .4s,visibility .4s;pointer-events:none}
+.scope-dark small{font-size:15px;font-weight:500;color:#76909e}
+body[data-scope="live"] .scope-dark{opacity:0;visibility:hidden}
+/* superposed response animation */
+.sc-super{fill:none;stroke-linecap:round;opacity:0}
+.sc-super-in{stroke:#dc4e28;stroke-width:2.4;stroke-dasharray:7 6}
+.sc-super-zs{stroke:#25a37e;stroke-width:2.4;stroke-dasharray:7 6}
+.sc-super-full{stroke:#124e8f;stroke-width:4}
+body[data-superpose="1"] .sc-super-in{opacity:.85;animation:superIn .7s ease both}
+body[data-superpose="1"] .sc-super-zs{opacity:.85;animation:superIn .7s .35s ease both}
+body[data-superpose="1"] .sc-super-full{opacity:1;animation:superIn .8s .8s ease both}
+@keyframes superIn{from{opacity:0;stroke-dashoffset:520}to{opacity:1;stroke-dashoffset:0}}
+/* find-the-point interaction */
+.hit-area{fill:transparent;pointer-events:none;cursor:crosshair}
+body[data-find="1"] .hit-area{pointer-events:all}
+.hit-cross{stroke:#ffbf3f;stroke-width:1.5;stroke-dasharray:5 4;opacity:0}
+body[data-find="1"] .hit-cross{opacity:.9}
+.hit-ring{fill:none;stroke:#ffbf3f;stroke-width:4;opacity:0;transform-box:fill-box;transform-origin:center}
+.hit-ring.on{animation:goldPulse 1s ease-out infinite}
+@keyframes goldPulse{0%{opacity:.95;transform:scale(.35)}100%{opacity:0;transform:scale(2)}}
+/* danger / success bursts */
+.danger-banner{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:75;display:none;
+  padding:13px 26px;border-radius:12px;background:linear-gradient(100deg,#a3230b,#dc4e28);color:#fff;
+  font-size:23px;font-weight:850;box-shadow:0 14px 44px rgba(180,40,20,.42);text-align:center}
+body.danger .danger-banner{display:block;animation:bannerIn .35s ease both}
+@keyframes bannerIn{from{transform:translate(-50%,-24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+body.danger::after{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;
+  background:radial-gradient(circle at 50% 42%,rgba(220,60,30,0) 28%,rgba(200,40,20,.26) 100%);
+  animation:dangerPulse .65s ease-in-out 3}
+@keyframes dangerPulse{50%{opacity:.25}}
+.amp-burst{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:8;
+  pointer-events:none;display:none;text-align:center}
+.amp-burst.on{display:block;animation:ampBeat .55s ease-in-out infinite}
+.amp-burst b{font-size:clamp(58px,8vw,104px);line-height:1;color:#e03316;text-shadow:0 5px 20px rgba(220,50,20,.35)}
+.amp-burst span{display:block;font-size:22px;font-weight:850;color:#a8320f}
+@keyframes ampBeat{0%,100%{transform:translate(-50%,-50%) scale(1)}30%{transform:translate(-50%,-50%) scale(1.1)}}
+/* choice gate + toast */
+.choice-gate .q label{font-size:18px;padding:11px 12px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:90;display:none;
+  background:#a3230b;color:#fff;font-size:18px;font-weight:800;padding:13px 24px;border-radius:11px;
+  box-shadow:0 12px 36px rgba(150,30,10,.35)}
+.toast.on{display:block;animation:bannerIn .3s ease both}
+/* modal */
+.modal-mask{position:fixed;inset:0;z-index:85;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(10,28,42,.68)}
+.modal-mask.on{display:flex}
+.modal{width:min(940px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:20px;
+  box-shadow:0 24px 80px rgba(0,0,0,.35);padding:26px 30px}
+.modal h2{font-size:30px;margin:0 0 4px}
+.modal .sub{font-size:17px;color:var(--sub);margin:0 0 16px}
+.panel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.panel-item{border:1px solid var(--line);border-radius:12px;padding:13px 15px;background:var(--paper)}
+.panel-item b{display:block;font-size:17px;margin-bottom:4px}
+.panel-item span{font-size:15px;color:var(--sub);line-height:1.6}
+.panel-item.ok{border-color:#b8e2d1;background:var(--ok-w)}
+.panel-item.bad{border-color:#f0cdbc;background:var(--bad-w)}
+.modal-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.modal-actions button{font:inherit;font-size:18px;font-weight:850;padding:13px 22px;border-radius:11px;cursor:pointer}
+.btn-primary{border:1px solid var(--teal);background:var(--teal);color:#fff}
+.btn-go{border:1px solid #a3230b;background:linear-gradient(100deg,#a3230b,#dc4e28);color:#fff}
+.big-report-btn{width:100%;font:inherit;font-size:22px;font-weight:850;padding:17px;border:0;border-radius:13px;
+  background:linear-gradient(100deg,#a3230b,#dc4e28);color:#fff;cursor:pointer;box-shadow:0 10px 30px rgba(180,40,20,.28)}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:26px;padding:16px 4px;font-size:15px;color:var(--mute);border-top:1px solid var(--line)}
+
+@media(max-width:1040px){.layout{grid-template-columns:1fr}.quest{position:static}.readouts{grid-template-columns:repeat(3,1fr)}
+  .cl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.duo-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.page{width:min(100% - 22px,1280px);padding-top:22px}
+  .formula-bar{grid-template-columns:1fr;gap:10px;padding:16px 18px}.fb-title{font-size:20px}.fb-formula{font-size:16px;white-space:normal;line-height:2.05;overflow:visible}.fb-keys{grid-column:1;gap:10px;font-size:13.5px}
+  .readouts{grid-template-columns:repeat(2,1fr)}.ctrl-row{gap:14px}.speed{margin-left:0}
+  .report-actions input[type=text]{width:100%}.obs-grid{grid-template-columns:1fr 1fr}
+  .quest-title{font-size:26px}.qmap-label{font-size:12px}
+  .cl-grid{grid-template-columns:1fr}.cl-task{min-height:0}.cl-head h2{font-size:21px}
+  .checklist{padding:16px 15px}.cl-item{padding:11px 12px}
+  .statusbar{padding:10px 14px}.sb-left{font-size:17px}.sb-right{font-size:15px}
+  .scope-dark{left:10px;right:10px;top:58px;bottom:48px;font-size:19px}
+  .modal{padding:20px 18px}.modal h2{font-size:24px}.flow-step{font-size:14px}}
+</style></head>
+<body data-mode="charge" data-running="0">
+<main class="page">
+  <header class="hero">
+    <div class="hero-tag">电路原理 · 心脏除颤仪 · 闯关式 POE 沉浸实验</div>
+    <h1>一阶电路的全响应及三要素</h1>
+    <p class="hero-sub">以心脏除颤仪为对象：五关闯关，每一关都先下注预测，再亲手实验验证，最后写下解释草案。亲眼看着电容「几秒慢慢蓄能」，再体验「10 毫秒瞬间放电」穿过心脏。</p>
+    <div class="hero-meta"><span class="progress-pill" data-progress>闯关进度 0 / 5</span><span>案例：心脏除颤仪参数设计</span><span>C = 20 μF</span><span>Us = 2000 V</span><span>R人 = 50 Ω</span></div>
+  </header>
+
+  <div class="statusbar" aria-label="全局状态栏">
+    <div class="sb-left">闯关进度 <span data-toprogress>0 / 5</span></div>
+    <div class="sb-right">当前任务卡：<span class="sb-task" data-taskcard>第 1 关 · 认清回路</span>
+      <button type="button" class="teacher-btn" data-act="teacher">教师视角</button></div>
+  </div>
+
+  <section class="card checklist" aria-label="交互清单">
+    <div class="cl-head">
+      <div><h2>交互清单 · 你要完成的 5 件事</h2>
+        <p>按清单顺序走：每一关都是「预测 P → 观察 O → 解释 E」，五关全通后才会解锁学情报告。点关卡卡片可跳到该关。</p></div>
+      <button type="button" class="cl-toggle" data-act="toggle-checklist">收起清单</button>
+    </div>
+    <p class="cl-msg" data-clmsg></p>
+    <div class="cl-grid" data-checklist></div>
+    <div class="cl-report" data-clreport data-goto="r"><b>⑥ 学情报告</b><span data-clreport-state>未解锁 · 完成五关后：生成报告 → 一键复制 → 学习通提交 / AI 追问词深化</span></div>
+    <div class="cl-tools" data-cltools>
+      <span class="cl-tool" data-tool="p">① 选预测并锁定</span>
+      <span class="cl-tool" data-tool="mode">② 切换充电 / 放电模式</span>
+      <span class="cl-tool" data-tool="ctrl">③ 选 R充 / R放 / R人</span>
+      <span class="cl-tool" data-tool="run">④ 开始 / 暂停 / 复位 / 调速</span>
+      <span class="cl-tool" data-tool="scope">⑤ 看 uC 与 i 双通道波形</span>
+      <span class="cl-tool" data-tool="contrast">⑥ 看「预测 vs 实测」对照图</span>
+      <span class="cl-tool" data-tool="explain">⑦ 写解释草案，完成本关</span>
+      <span class="cl-tool" data-tool="report">⑧ 生成 / 复制报告与 AI 追问词</span>
+    </div>
+  </section>
+
+  <section class="guide" aria-label="当前步骤引导">
+    <div class="guide-step">
+      <span class="guide-num" data-guide-num>1 / 4</span>
+      <span class="guide-label" data-guide-label>接下来做：</span>
+      <b class="guide-action" data-guide-action>在「闯关探究」里选一个预测答案</b>
+    </div>
+    <p class="guide-hint" data-guide-hint>只做当前这一步，做完页面会自动展开下一部分。</p>
+    <div class="flow-steps" data-flow>
+      <span class="flow-step" data-step="p"><b>①</b> 预测并锁定</span>
+      <span class="flow-step" data-step="o"><b>②</b> 运行波形</span>
+      <span class="flow-step" data-step="w"><b>③</b> 观察现象</span>
+      <span class="flow-step" data-step="e"><b>④</b> 解释通关</span>
+    </div>
+  </section>
+
+  <section class="formula-bar" aria-label="核心公式：三要素法">
+    <div class="fb-left"><span class="fb-tag">本课核心</span><div class="fb-title">三要素法 · 全响应公式</div></div>
+    <div class="fb-formula">u(t) = <b class="f-inf">u(∞)</b> + [ <b class="f-u0">u(0⁺)</b> − <b class="f-inf">u(∞)</b> ] · e<sup>−t/<b class="f-tau">τ</b></sup></div>
+    <div class="fb-keys">
+      <span><i class="k-u0"></i>初始值 u(0⁺)：起点</span>
+      <span><i class="k-inf"></i>稳态值 u(∞)：终点</span>
+      <span><i class="k-tau"></i>时间常数 τ = RC：快慢</span>
+    </div>
+  </section>
+
+  <div class="layout">
+    <div class="col-main">
+      <section class="card stage" aria-label="充放电电路动画">
+        <div class="stage-head">
+          <div class="stage-title">简化等效电路 · 拨动开关看储能与释能</div>
+          <div class="big-state">
+            <span data-bigstate>充电 · 慢储能</span>
+            <small data-bigsub>电源经 R充 给电容充电，约 3~5 秒</small>
+          </div>
+        </div>
+        <div class="mode-tabs">
+          <button type="button" class="mode-tab is-on" data-mode="charge"><b>① 充电储能</b><span>电容极板积累电荷，电压缓缓升到 2000 V</span></button>
+          <button type="button" class="mode-tab" data-mode="discharge"><b>② 放电除颤</b><span>瞬间释放能量，电流穿过人体心脏</span></button>
+        </div>
+        <div class="circuit-wrap">
+          <svg class="circuit" viewBox="0 0 920 540" role="img" aria-label="除颤仪充放电等效电路原理图">
+            <path class="loop-hl loop-chg" d="M150 250 L150 150 L425 150 L470 178 L470 235 M470 255 L470 350 L150 350 L150 250"/>
+            <path class="loop-hl loop-dis" d="M470 235 L470 178 L515 150 L800 150 L800 200 M800 320 L800 350 L470 350 L470 255"/>
+            <g class="chg-grp">
+              <path class="wire" d="M150 150 L306 150"/>
+              <path class="wire" d="M360 150 L425 150"/>
+              <path class="wire" d="M150 150 L150 240"/>
+              <path class="wire" d="M150 264 L150 350 L470 350 L470 258"/>
+              <rect class="sym" x="306" y="139" width="54" height="22" rx="3"/>
+              <text class="lbl-val" x="333" y="131" text-anchor="middle" style="font-size:18px">R充</text>
+              <text class="lbl-sm" x="333" y="184" text-anchor="middle" data-rchg-label>50 kΩ</text>
+              <path class="sym-line" d="M128 244 L172 244"/>
+              <path class="sym-line" d="M136 260 L164 260"/>
+              <text class="lbl" x="196" y="242">Us</text>
+              <text class="lbl-val" x="196" y="266">2000 V</text>
+              <text class="lbl-sm" x="196" y="288">（+ 长线 / − 短线）</text>
+            </g>
+            <g class="dis-grp">
+              <path class="wire" d="M515 150 L600 150"/>
+              <path class="wire" d="M654 150 L800 150 L800 200"/>
+              <path class="wire" d="M800 320 L800 350 L470 350 L470 258"/>
+              <rect class="sym" x="600" y="139" width="54" height="22" rx="3"/>
+              <text class="lbl-val" x="627" y="131" text-anchor="middle" style="font-size:18px">R放</text>
+              <text class="lbl-sm" x="627" y="184" text-anchor="middle" data-rfin-label>50 Ω</text>
+              <text class="lbl-sm" x="864" y="244" text-anchor="middle">人体</text>
+              <text class="lbl-val" x="864" y="268" text-anchor="middle" style="font-size:18px" data-rbody-label>R人=50Ω</text>
+            </g>
+            <g class="cap-grp">
+              <path class="wire" d="M470 232 L470 178"/>
+              <circle class="node" cx="470" cy="178" r="4.5"/>
+              <circle class="node" cx="470" cy="350" r="4"/>
+              <line class="cap-plate" x1="442" y1="232" x2="498" y2="232"/>
+              <line class="cap-plate" x1="442" y1="258" x2="498" y2="258"/>
+              <text class="lbl" x="470" y="214" text-anchor="middle">C = 20 μF</text>
+              <g class="charges"></g>
+              <text class="lbl-sm" x="470" y="300" text-anchor="middle" data-cap-volt>u_C = 200 V</text>
+            </g>
+            <g class="switch-grp">
+              <text class="lbl-sm" x="470" y="112" text-anchor="middle" style="font-size:16px">单刀双掷开关 S(t=0)</text>
+              <text class="lbl-sm sw-tag sw-tag-chg" x="425" y="133" text-anchor="middle">充电</text>
+              <text class="lbl-sm sw-tag sw-tag-dis" x="515" y="133" text-anchor="middle">放电</text>
+              <circle class="sw-contact" cx="425" cy="150" r="5"/>
+              <circle class="sw-contact" cx="515" cy="150" r="5"/>
+              <line class="sw-blade" data-sw-blade x1="470" y1="178" x2="425" y2="150"/>
+            </g>
+            <path class="flow flow-chg" d="M150 240 L150 150 L425 150 L470 178 L470 232 M470 258 L470 350 L150 350 L150 264"/>
+            <path class="flow flow-dis" d="M470 232 L470 178 L515 150 L800 150 L800 200 M800 320 L800 350 L470 350 L470 258"/>
+            <g class="human-grp">
+              <rect class="human-box" x="756" y="200" width="88" height="120" rx="12"/>
+              <ellipse class="chest-glow" cx="800" cy="258" rx="30" ry="34"/>
+              <circle class="head-shape" cx="800" cy="216" r="11"/>
+              <path class="body-shape" d="M786 228 Q800 224 814 228 L820 268 Q800 276 780 268 Z"/>
+              <rect class="pad" x="778" y="238" width="13" height="9" rx="2" transform="rotate(18 778 238)"/>
+              <rect class="pad" x="809" y="252" width="13" height="9" rx="2" transform="rotate(-18 809 252)"/>
+              <path class="heart" d="M800 258 C796 251 789 254 790 261 C791 268 800 273 800 273 C800 273 809 268 810 261 C811 254 804 251 800 258 Z"/>
+              <path class="defib-arc" d="M784 243 L800 259 L815 256"/>
+              <text class="lbl-sm" x="800" y="334" text-anchor="middle" style="font-size:16px">电极 → 心脏</text>
+            </g>
+            <text class="lbl-sm" x="470" y="512" text-anchor="middle" data-scene-caption style="font-size:18px">充电回路：电源 → 开关 → R充 → 电容 → 回路</text>
+          </svg>
+        </div>
+        <div class="stage-foot">
+          <span><i class="lg-chg"></i>充电电流（缓慢，约 36 mA）</span>
+          <span><i class="lg-dis"></i>放电电流（瞬时，约 20 A）</span>
+          <span><i class="lg-cap"></i>电容：极板电荷随电压增减</span>
+        </div>
+      </section>
+
+      <section class="card controls gate-experiment phase-gated" aria-label="实验控制台">
+        <div class="ctrl-row">
+          <div class="ctrl-group" data-ctrl="rchg"><span class="ctrl-label">充电电阻 R充</span>
+            <div class="seg" role="group" aria-label="充电电阻">
+              <button type="button" data-r="500" class="seg-btn">500 Ω</button>
+              <button type="button" data-r="50000" class="seg-btn is-on">50 kΩ</button>
+            </div>
+          </div>
+          <div class="ctrl-group" data-ctrl="rfin"><span class="ctrl-label">放电电阻 R放</span>
+            <div class="seg" role="group" aria-label="放电电阻">
+              <button type="button" data-r="50" class="seg-btn is-on">50 Ω</button>
+              <button type="button" data-r="500" class="seg-btn">500 Ω</button>
+            </div>
+          </div>
+          <div class="ctrl-group" data-ctrl="rbody"><span class="ctrl-label">人体阻抗 R人</span>
+            <div class="seg" role="group" aria-label="人体阻抗">
+              <button type="button" data-r="50" class="seg-btn is-on">50 Ω</button>
+              <button type="button" data-r="150" class="seg-btn">150 Ω</button>
+            </div>
+          </div>
+        </div>
+        <div class="ctrl-row ctrl-run">
+          <button type="button" class="run-btn" data-act="run">▶ 开始实验</button>
+          <button type="button" class="ghost-btn" data-act="pause">暂停</button>
+          <button type="button" class="ghost-btn" data-act="reset">复位</button>
+          <div class="speed">速度 <input type="range" data-speed min="0.4" max="3" step="0.2" value="1"></div>
+        </div>
+        <div class="readouts">
+          <div class="ro"><span>电容电压 uC</span><strong data-ro="u">200</strong><em>V</em></div>
+          <div class="ro"><span>初始电流 i(0⁺)</span><strong data-ro="i">36.0</strong><em data-ro="iu">mA</em></div>
+          <div class="ro hi"><span>时间常数 τ</span><strong data-ro="tau">1.00</strong><em data-ro="tauu">s</em></div>
+          <div class="ro"><span>过渡 3~5τ</span><strong data-ro="trans">3.0~5.0</strong><em data-ro="transu">s</em></div>
+          <div class="ro"><span>储能 W</span><strong data-ro="w">0.4</strong><em>J</em></div>
+        </div>
+      </section>
+
+      <section class="card scope gate-experiment gate-scope phase-gated" aria-label="电压波形">
+        <div class="scope-head"><h2>uC(t) 波形</h2><span class="scope-note" data-sc="note">纵轴 0~2000 V · 横轴 0~6τ（以当前设置的 τ 为时间单位）</span></div>
+        <div class="scope-dark" data-scope-dark>等待实验<small>按顺序完成后，波形区自动点亮</small></div>
+        <div class="scope-legend" data-sc="legend">
+          <span><i class="lg-now"></i><span data-sc="leg-now">当前曲线</span></span>
+          <span><i class="lg-cmp"></i><span data-sc="leg-cmp">对比曲线</span></span>
+        </div>
+        <svg class="scope-svg" viewBox="0 0 580 330">
+          <g class="sc-grid"></g><g class="sc-axis"></g>
+          <text class="sc-chan" x="56" y="14">uC(t) / V</text>
+          <line class="sc-divider" x1="52" y1="176" x2="556" y2="176"/>
+          <text class="sc-chan sc-chan-i" x="56" y="196">i(t) / i(0⁺) · 绿色</text>
+          <path class="sc-steady" data-sc="steady"/>
+          <path class="sc-compare" data-sc="compare"/>
+          <path class="sc-curve" data-sc="curve"/>
+          <path class="sc-curve-i" data-sc="curve-i"/>
+          <line class="sc-cursor" data-sc="cursor"/>
+          <circle class="sc-pt" data-sc="pt" r="5"/>
+          <circle class="sc-pt-i" data-sc="pt-i" r="5"/>
+          <text class="sc-lbl" data-sc="lbl-u0"></text>
+          <text class="sc-lbl" data-sc="lbl-inf"></text>
+          <text class="sc-lbl" data-sc="lbl-tau"></text>
+          <text class="sc-lbl-i" data-sc="lbl-i0"></text>
+          <text class="sc-lbl-i" data-sc="lbl-itau"></text>
+          <text class="sc-lbl-cmp" data-sc="lbl-cmp"></text>
+        </svg>
+        <div class="amp-burst" data-amp-burst><b>20 A</b><span>有效除颤</span></div>
+        <p class="scope-caption" data-sc="caption"></p>
+      </section>
+
+      <section class="card duo-compare" aria-label="充电电阻双图对比">
+        <div class="duo-head">
+          <h2>充电电阻抉择 · 双图对比</h2>
+          <span class="duo-note">同一颗电容，R = 500 Ω 与 R = 50 kΩ 到底差多少？</span>
+        </div>
+        <div class="duo-grid">
+          <figure class="duo-fig">
+            <figcaption>充电电流对比：量级差异巨大（双纵坐标）</figcaption>
+            <svg class="duo-svg" viewBox="0 0 560 340" role="img" aria-label="500欧与50千欧充电电流双纵坐标对比">
+              <g data-duo="i-grid"></g><g data-duo="i-axis"></g>
+              <path class="duo-c-r" data-duo="i-red"/>
+              <path class="duo-c-b" data-duo="i-blue"/>
+              <line class="duo-tauline" data-duo="i-tau"/>
+              <g data-duo="i-leg"></g>
+            </svg>
+          </figure>
+          <figure class="duo-fig">
+            <figcaption>除颤仪—充电过程电压对比（C = 20 μF）</figcaption>
+            <svg class="duo-svg" viewBox="0 0 560 340" role="img" aria-label="500欧与50千欧充电电压同坐标对比">
+              <g data-duo="u-grid"></g><g data-duo="u-axis"></g>
+              <path class="duo-c-r" data-duo="u-red"/>
+              <path class="duo-c-b" data-duo="u-blue"/>
+              <g data-duo="u-leg"></g>
+            </svg>
+          </figure>
+        </div>
+        <p class="duo-cap" data-duo="cap"></p>
+      </section>
+    </div>
+
+    <div class="col-side">
+      <section class="card quest" aria-label="闯关探究面板">
+        <div class="quest-top"><h2>闯关探究</h2><span class="qcount" data-qcount>第 1 / 5 关</span></div>
+        <div class="qmap" data-qmap></div>
+        <div class="phase-bar" data-phasebar>
+          <div class="phase-pill" data-phase-pill="p">P · 预测</div>
+          <div class="phase-pill" data-phase-pill="o">O · 观察</div>
+          <div class="phase-pill" data-phase-pill="e">E · 解释</div>
+        </div>
+        <div class="quest-body" data-quest-body></div>
+        <div class="quest-foot"><button type="button" class="ghost-btn" data-act="prev">← 上一关</button><button type="button" class="ghost-btn" data-act="next">下一关 →</button></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card report gate-report phase-gated" aria-label="学情报告">
+    <div class="report-head">
+      <div><h2>学情报告</h2><p>五关全部通关后解锁：五关记录汇总 → 生成报告 → 一键复制粘贴到学习通；另可复制「AI 实践追问词」用于 AI 深化环节。</p></div>
+      <div class="report-actions">
+        <input type="text" data-field="name" placeholder="姓名">
+        <input type="text" data-field="cls" placeholder="班级">
+        <button type="button" class="run-btn" data-act="gen" disabled>生成报告</button>
+        <button type="button" class="ghost-btn" data-act="copy" disabled>一键复制</button>
+        <button type="button" class="ghost-btn" data-act="ai-copy" disabled>复制 AI 追问词</button>
+      </div>
+    </div>
+    <div class="report-lock" data-lock>需完成全部 5 关闯关后，才能生成学情报告。</div>
+    <div class="bridge">
+      <h3>与学习通 AI 实践环节的衔接</h3>
+      <ol>
+        <li><b>提交学情报告：</b>五关通关 →「生成报告」→「一键复制」→ 粘贴到学习通作业 / 讨论区；报告含五关 P/O/E 记录、实测三要素与三要素法小结。</li>
+        <li><b>进入 AI 实践：</b>点「复制 AI 追问词」→ 粘贴到学习通 AI 实践环节作为提示词；追问词会按你预测失误的关卡逐条追问，先追问、不直接给答案。</li>
+        <li><b>回到页面修正：</b>按 AI 追问把思考补进解释草案——点上方关卡卡片 →「修改我的解释」→ 再生成报告即可同步更新，形成「预测—实验—解释—追问—修正」闭环。</li>
+      </ol>
+    </div>
+    <textarea class="report-out" data-report placeholder="通关全部 5 关后，点击“生成报告”，这里会显示含五关闯关记录、观察数据、解释草案与 AI 实践追问词的完整学情报告……" disabled></textarea>
+    <div class="report-status" data-status></div>
+  </section>
+
+  <section class="card fullwave gate-report phase-gated" aria-label="完整充放电电压波形">
+    <div class="fw-head"><h2>电容电压波形（0–8 s）：一次完整的充电—放电</h2></div>
+    <p class="fw-note">同一纵轴看全程：秒级慢充 → 毫秒级瞬时放电</p>
+    <svg class="fw-svg" viewBox="0 0 760 460" role="img" aria-label="电容电压从充电到放电的完整波形">
+      <g data-fw="grid"></g><g data-fw="axis"></g>
+      <path class="fw-curve" data-fw="curve"/>
+      <line class="fw-discharge" data-fw="drop"/>
+      <g data-fw="notes"></g>
+    </svg>
+    <p class="fw-cap" data-fw="cap"></p>
+  </section>
+
+  <footer class="foot"><span>电路原理 · 一阶电路的全响应及三要素 · 闯关式 POE 沉浸实验</span><span>u(t) = u(∞) + [u(0⁺) − u(∞)]·e^(−t/τ)</span></footer>
+</main>
+
+<div class="danger-banner" data-danger-banner>⚡ 危险！初始电流 3.6 A，设备烧毁！</div>
+<div class="toast" data-toast></div>
+
+<div class="modal-mask" data-report-modal>
+  <div class="modal">
+    <h2 data-rp-title>同学 · 闯关探究数据档案</h2>
+    <p class="sub" data-rp-sub>《一阶电路全响应及三要素》· 心脏除颤仪工程案例 · 自动生成的学前探究记录</p>
+    <div class="panel-grid" data-rp-panels></div>
+    <textarea class="report-out" data-rp-raw readonly></textarea>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" data-act="rp-copy">📋 一键复制此报告</button>
+      <button type="button" class="btn-go" data-act="rp-ai">🚀 去学习通找 AI 对线</button>
+      <button type="button" class="ghost-btn" data-act="rp-close">关闭</button>
+    </div>
+    <div class="report-status" data-rp-status></div>
+  </div>
+</div>
+
+<div class="modal-mask" data-teacher-modal>
+  <div class="modal">
+    <h2>教师视角 · 全班闯关监控</h2>
+    <p class="sub">演示统计：真实全班通关率需接入学习通后台；此处依据本机闯关记录生成示例数据，供投屏讲解与喊停纠正。</p>
+    <div class="panel-grid" data-teacher-panels></div>
+    <div class="modal-actions"><button type="button" class="btn-primary" data-act="teacher-close">关闭</button></div>
+  </div>
+</div>
+
+<script>
+const C=20e-6, US=2000, U0=200, UCH=2000, RUN_SEC=3.4, STEPS=6;
+const LEVELS=[
+  {no:1,name:"认清回路",icon:"①",kind:"choice",solo:true,
+   story:"先判断开关拨到「充电」时电流走哪条回路，再看着电容电压 uC 随充电过程一点点爬升。",
+   check:{q:"波形里 uC 从 200 V 逐渐升到 2000 V 后稳定，说明电容充电时：",
+     opts:["电压可以瞬间跳变到 2000 V","电压不能突变，按指数规律逐渐逼近稳态值","电压会匀速直线上升"],correct:1},
+   pred:{q:"开关拨到「充电」时，电流路径是？",opts:[["left","电源 → 开关 → R充 → 电容 → 回电源（左侧回路）"],["right","电容 → R放 → 人体 → 回电容（右侧回路）"],["both","两条回路同时导通"]],correct:"left"},
+   setup:{mode:"charge",rchg:50000,rfin:50,rbody:50},
+   observe:"看蓝色电流沿左侧回路流动，右侧人体淡显——说明放电支路此时是断开的。uC 波形会随充电过程同步生长。",
+   explainQ:"为什么充电时电流不经过人体？",
+   explainHint:"提示：开关在 t=0 把电源接入左侧回路，右侧放电支路被断开；电容隔直流，能量储存在极板电场中。"},
+  {no:2,name:"充电电阻的抉择",icon:"②",kind:"choice",
+   story:"给 2000 V 电容充电，为了安全，请选出合适的限流电阻。先下注，再看波形给出答案。",
+   check:{q:"500 Ω 曲线瞬间冲顶的根本原因是？",opts:["充电时间太长","电容容量太大","初始电流过大"],correct:2},
+   pred:{q:"给 2000 V 电容充电，为了安全，限流电阻选哪一个？",opts:[["500","500 Ω（初始电流大，危险）"],["50000","50 kΩ（36 mA，安全慢充）"]],correct:"50000"},
+   setup:{mode:"charge",rchg:500,rfin:50,rbody:50},
+   observe:"已把 R充 切到 500 Ω。点开始，看初始电流读数与波形——再切回 50 kΩ 跑一次，对比着看。",
+   explainQ:"为什么充电电阻坚定地选 50 kΩ，而不是 500 Ω？",
+   explainHint:"提示：i(0⁺) = (2000 − 200) / R。代入两个电阻算出电流，再比较电池承受能力。"},
+  {no:3,name:"储能与时间常数",icon:"③",kind:"choice",
+   story:"把 R充 设为 50 kΩ，看电荷一个个爬上极板、uC 缓缓升到 2000 V。三要素里决定「快慢」的 τ，只由 R 和 C 决定。",
+   check:{q:"R充 = 50 kΩ、C = 20 μF 时 τ = 1 s。若把 R充 换成 500 Ω，τ 会怎样？",
+     opts:["变大到 100 s","变小到 10 ms","不变，仍是 1 s"],correct:1},
+   pred:{q:"R充 = 50 kΩ、C = 20 μF 时，时间常数 τ 约为？",opts:[["1s","1 s，过渡约 3~5 s"],["10ms","10 ms，瞬间完成"],["100s","100 s，要等很久"]],correct:"1s"},
+   setup:{mode:"charge",rchg:50000,rfin:50,rbody:50},
+   observe:"已恢复 R充 = 50 kΩ。点开始，看电荷符号从 1 个增加到 5 个、电压从 200 V 爬到 2000 V，注意 τ 与过渡时间。",
+   explainQ:"用三要素法说明：u(0⁺)、u(∞)、τ 各自决定了波形的什么？",
+   explainHint:"提示：u(t)=u(∞)+[u(0⁺)−u(∞)]·e^(−t/τ)。起点、终点、快慢分别由谁决定？τ=RC 与电压有关吗？"},
+  {no:4,name:"放电除颤",icon:"④",kind:"choice",
+   story:"充满电了！加入放电电阻，寻找除颤的安全极限。选项指放电限流电阻 R放。",
+   check:{q:"放电时间常数 τ 为什么这么短？",opts:["人体电阻被短路了","总电阻 100 Ω 较小且电容仅为 20 μF","因为电压太高"],correct:1},
+   pred:{q:"为使放电电流足够大且安全，R放 应选？",opts:[["50","50 Ω（总阻 100 Ω，瞬时电流约 20 A）"],["500","500 Ω（总阻 550 Ω，电流更小更安全）"]],correct:"50"},
+   setup:{mode:"discharge",rchg:50000,rfin:50,rbody:50},
+   observe:"已切到放电模式、R放 = 50 Ω。点开始：橙红电流穿过人体、心脏跳动，看电压骤降与 τ。再切 R放 = 500 Ω 对比。",
+   explainQ:"为什么放电敢选小的 50 Ω，而充电却要「慢」？",
+   explainHint:"提示：放电 i(0⁺)=2000/(R放+R人)。对比 50 Ω 与 500 Ω 的电流与 τ，联系除颤效果与安全范围。"},
+  {no:5,name:"阻抗补偿挑战",icon:"⑤",kind:"direct",
+   story:"突发！病人出汗，人体阻抗从 50 Ω 飙升到 150 Ω，会发生什么？运行后与第 4 关同屏对比。",
+   pred:{q:"人体阻抗变为 150 Ω（R放 = 50 Ω）后，会怎样？",opts:[["long","τ 变长（4 ms）、初始电流变小（10 A）"],["short","τ 变短、初始电流变大"],["same","与 50 Ω 时完全相同"]],correct:"long"},
+   setup:{mode:"discharge",rchg:50000,rfin:50,rbody:150},
+   observe:"已把 R人 切到 150 Ω。点开始，对比第 4 关：τ 从 2 ms 变成 4 ms，初始电流从 20 A 变成 10 A。",
+   explainQ:"阻抗变大后电流变小，现代除颤仪怎样做到「阻抗补偿」？",
+   explainHint:"提示：可查阅双相波除颤、自动调压 / 恒流策略——仪器会根据测得的人体阻抗自动调整放电电压或脉宽，保证能量与电流足够。"}
+];
+
+const S={level:0,phase:"p",done:[false,false,false,false,false],unlocked:1,preds:{},results:{},expls:{},
+  explChoice:{},hit:{tries:0,t0:0,ok:false,sec:0},compare:null,
+  mode:"charge",rchg:50000,rfin:50,rbody:50,prog:0,playing:false,speed:1,last:0,frame:0,observed:null};
+const $= (s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const fmt=(x,d=2)=>Number(x).toFixed(d);
+function config(){
+  return S.mode==="charge"
+    ? {R:S.rchg,Rtot:S.rchg,tau:S.rchg*C,u0:U0,uinf:US,i0:(US-U0)/S.rchg}
+    : {R:S.rfin,Rtot:S.rfin+S.rbody,tau:(S.rfin+S.rbody)*C,u0:UCH,uinf:0,i0:UCH/(S.rfin+S.rbody)};
+}
+function sample(cf,p){const t=p*STEPS*cf.tau;return {t,u:cf.uinf+(cf.u0-cf.uinf)*Math.exp(-p*STEPS),w:0.5*C*(cf.uinf+(cf.u0-cf.uinf)*Math.exp(-p*STEPS))**2};}
+function eng(v){const a=Math.abs(v);if(a>=1)return{n:fmt(v,2),u:"A"};if(a>=1e-3)return{n:fmt(v*1e3,1),u:"mA"};return{n:fmt(v*1e6,1),u:"μA"};}
+function engTau(t){if(t>=1)return{n:fmt(t,2),u:"s"};if(t>=1e-3)return{n:fmt(t*1e3,2),u:"ms"};return{n:fmt(t*1e6,1),u:"μs"};}
+function cfgTrans(tau){const u=tau>=1?"s":tau>=1e-3?"ms":"μs";const f=u==="s"?1:u==="ms"?1e-3:1e-6;return `${fmt(3*tau/f,1)}~${fmt(5*tau/f,1)} ${u}`;}
+
+/* capacitor charge signs */
+const chargeG=$(".charges");
+function buildCharges(){
+  let s="";
+  for(let i=0;i<5;i++){const x=452+i*9;s+=`<text class="charge-sign" x="${x}" y="226" text-anchor="middle" data-ci="${i}">+</text>`;}
+  for(let i=0;i<5;i++){const x=452+i*9;s+=`<text class="charge-sign minus" x="${x}" y="270" text-anchor="middle" data-ci="${i}">−</text>`;}
+  chargeG.innerHTML=s;
+}
+
+/* scope: two channels — voltage (top) + current (bottom, normalized to i(0+)) */
+const SC={x0:52,x1:556,uy0:22,uy1:166,iy0:206,iy1:306,vmax:2000};
+const sx=p=>SC.x0+p*(SC.x1-SC.x0);
+const sy=u=>SC.uy1-(u/SC.vmax)*(SC.uy1-SC.uy0);
+const si=g=>SC.iy1-g*(SC.iy1-SC.iy0);
+function buildScopeGrid(){
+  let grid="",axis="";
+  for(let k=0;k<=4;k++){const u=k*500,y=sy(u);grid+=`<line x1="${SC.x0}" y1="${y}" x2="${SC.x1}" y2="${y}"/>`;axis+=`<text x="${SC.x0-10}" y="${y+4}" text-anchor="end">${u}</text>`;}
+  for(let k=0;k<=4;k++){const y=si(k/4);grid+=`<line class="sc-i" x1="${SC.x0}" y1="${y}" x2="${SC.x1}" y2="${y}"/>`;axis+=`<text class="sc-i" x="${SC.x0-10}" y="${y+4}" text-anchor="end">${k*25}%</text>`;}
+  for(let k=0;k<=STEPS;k++){const x=sx(k/STEPS);
+    grid+=`<line x1="${x}" y1="${SC.uy0}" x2="${x}" y2="${SC.uy1}"/><line class="sc-i" x1="${x}" y1="${SC.iy0}" x2="${x}" y2="${SC.iy1}"/>`;
+    axis+=`<text class="sc-xtick" data-k="${k}" x="${x}" y="${SC.iy1+17}" text-anchor="middle">${k}τ</text>`;}
+  axis+=`<line x1="${SC.x0}" y1="${SC.uy1}" x2="${SC.x1}" y2="${SC.uy1}"/><line x1="${SC.x0}" y1="${SC.uy0}" x2="${SC.x0}" y2="${SC.uy1}"/>`;
+  axis+=`<line class="sc-i" x1="${SC.x0}" y1="${SC.iy1}" x2="${SC.x1}" y2="${SC.iy1}"/><line class="sc-i" x1="${SC.x0}" y1="${SC.iy0}" x2="${SC.x0}" y2="${SC.iy1}"/>`;
+  axis+=`<text class="sc-i" x="${SC.x1}" y="${SC.iy1+34}" text-anchor="end">t</text>`;
+  $(".sc-grid").innerHTML=grid;$(".sc-axis").innerHTML=axis;
+}
+/* fixed paper-style comparison plots: R=500Ω vs R=50kΩ charging the same 20µF capacitor.
+   Left plot uses dual y-axes (A for 500Ω, mA for 50kΩ) because the currents differ 100×.
+   Right plot uses one voltage axis over a 0–50 ms window to show speed difference. */
+function buildDuo(){
+  const P={x0:64,x1:510,y0:24,y1:272};
+  const X=t=>P.x0+(t/2000)*(P.x1-P.x0);
+  const YA=a=>P.y1-(a/4)*(P.y1-P.y0);
+  const YB=m=>P.y1-(m/50)*(P.y1-P.y0);
+  const QM=s=>$(`[data-duo="${s}"]`);
+  /* ---- left: charging current, dual y-axis ---- */
+  let g="",ax="";
+  [0,1,2,3,4].forEach(a=>{const y=YA(a);
+    g+=`<line class="duo-gridline" x1="${P.x0}" y1="${y}" x2="${P.x1}" y2="${y}"/>`;
+    ax+=`<text class="duo-tick" x="${P.x0-8}" y="${y+5}" text-anchor="end" fill="#c03a24">${a}</text>`;});
+  [0,10,20,30,40,50].forEach(m=>{const y=YB(m);
+    ax+=`<text class="duo-tick" x="${P.x1+8}" y="${y+5}" text-anchor="start" fill="#1559c0">${m}</text>`;});
+  [0,500,1000,1500,2000].forEach(t=>{const x=X(t);
+    g+=`<line class="duo-gridline" x1="${x}" y1="${P.y0}" x2="${x}" y2="${P.y1}"/>`;
+    ax+=`<text class="duo-tick" x="${x}" y="${P.y1+22}" text-anchor="middle">${t}</text>`;});
+  ax+=`<line class="duo-axisline" x1="${P.x0}" y1="${P.y1}" x2="${P.x1}" y2="${P.y1}"/>`;
+  ax+=`<line class="duo-axisline" x1="${P.x0}" y1="${P.y0}" x2="${P.x0}" y2="${P.y1}"/>`;
+  ax+=`<line class="duo-axisline" x1="${P.x1}" y1="${P.y0}" x2="${P.x1}" y2="${P.y1}"/>`;
+  ax+=`<text class="duo-axistitle" x="${P.x1}" y="${P.y1+42}" text-anchor="end">时间 (ms)</text>`;
+  ax+=`<text class="duo-axistitle" x="12" y="19" fill="#c03a24">充电电流 (A)</text>`;
+  ax+=`<text class="duo-axistitle" x="548" y="19" text-anchor="end" fill="#1559c0">充电电流 (mA)</text>`;
+  QM("i-grid").innerHTML=g;QM("i-axis").innerHTML=ax;
+  /* 500Ω: i0 = 1800/500 = 3.6 A, τ = 10 ms ; 50kΩ: i0 = 36 mA, τ = 1 s */
+  let dr="",db="";
+  const ts=[];for(let t=0;t<=60;t+=0.5)ts.push(t);for(let t=62;t<=2000;t+=15)ts.push(t);
+  ts.forEach((t,k)=>{dr+=(k?"L":"M")+X(t).toFixed(1)+" "+YA(3.6*Math.exp(-t/10)).toFixed(1);});
+  for(let t=0;t<=2000;t+=16){db+=(t?"L":"M")+X(t).toFixed(1)+" "+YB(36*Math.exp(-t/1000)).toFixed(1);}
+  QM("i-red").setAttribute("d",dr);QM("i-blue").setAttribute("d",db);
+  const xt=X(1000),tl=QM("i-tau");
+  tl.setAttribute("x1",xt);tl.setAttribute("x2",xt);tl.setAttribute("y1",P.y0);tl.setAttribute("y2",P.y1);
+  QM("i-leg").innerHTML=
+    `<rect class="duo-leg-bg" x="330" y="36" width="176" height="62" rx="6"/>`+
+    `<line class="duo-c-r" x1="340" y1="55" x2="374" y2="55"/><text class="duo-leg-txt" x="382" y="59">R=500 Ω（危险）</text>`+
+    `<line class="duo-c-b" x1="340" y1="81" x2="374" y2="81"/><text class="duo-leg-txt" x="382" y="85">R=50 kΩ（安全）</text>`+
+    `<text class="duo-note-r" x="72" y="258">4 A 瞬间冲顶!</text>`+
+    `<text class="duo-note-b" x="76" y="${YB(36)-14}">40 mA 安全</text>`+
+    `<text class="duo-note-tau" x="${xt+7}" y="${P.y0+16}">τ(1 s)</text>`;
+  /* ---- right: charging voltage, one axis, 0–50 ms window ---- */
+  const UX=t=>P.x0+(t/50)*(P.x1-P.x0),UY=u=>P.y1-(u/2000)*(P.y1-P.y0);
+  let ug="",uax="";
+  [0,500,1000,1500,2000].forEach(u=>{const y=UY(u);
+    ug+=`<line class="duo-gridline" x1="${P.x0}" y1="${y}" x2="${P.x1}" y2="${y}"/>`;
+    uax+=`<text class="duo-tick" x="${P.x0-8}" y="${y+5}" text-anchor="end">${u}</text>`;});
+  [0,10,20,30,40,50].forEach(t=>{const x=UX(t);
+    ug+=`<line class="duo-gridline" x1="${x}" y1="${P.y0}" x2="${x}" y2="${P.y1}"/>`;
+    uax+=`<text class="duo-tick" x="${x}" y="${P.y1+22}" text-anchor="middle">${t}</text>`;});
+  uax+=`<line class="duo-axisline" x1="${P.x0}" y1="${P.y1}" x2="${P.x1}" y2="${P.y1}"/>`;
+  uax+=`<line class="duo-axisline" x1="${P.x0}" y1="${P.y0}" x2="${P.x0}" y2="${P.y1}"/>`;
+  uax+=`<text class="duo-axistitle" x="${P.x1}" y="${P.y1+42}" text-anchor="end">时间 (ms)</text>`;
+  uax+=`<text class="duo-axistitle" x="12" y="19">电容电压 uc (V)</text>`;
+  QM("u-grid").innerHTML=ug;QM("u-axis").innerHTML=uax;
+  let ur="",ub="";
+  const ts2=[];for(let t=0;t<=50;t+=0.4)ts2.push(t);
+  ts2.forEach((t,k)=>{
+    ur+=(k?"L":"M")+UX(t).toFixed(1)+" "+UY(2000-1800*Math.exp(-t/10)).toFixed(1);
+    ub+=(k?"L":"M")+UX(t).toFixed(1)+" "+UY(2000-1800*Math.exp(-t/1000)).toFixed(1);
+  });
+  QM("u-red").setAttribute("d",ur);QM("u-blue").setAttribute("d",ub);
+  QM("u-leg").innerHTML=
+    `<rect class="duo-leg-bg" x="286" y="150" width="220" height="62" rx="6"/>`+
+    `<line class="duo-c-r" x1="296" y1="169" x2="330" y2="169"/><text class="duo-leg-txt" x="338" y="173">R = 500 Ω (τ=10 ms)</text>`+
+    `<line class="duo-c-b" x1="296" y1="195" x2="330" y2="195"/><text class="duo-leg-txt" x="338" y="199">R = 50 kΩ (τ=1 s)</text>`+
+    `<text class="duo-note-r" x="300" y="112">500 Ω 已充满</text>`+
+    `<text class="duo-note-b" x="300" y="${UY(2000-1800*Math.exp(-50/1000))-13}">50 kΩ 刚刚开始</text>`;
+  QM("cap").innerHTML=`左图用<b>双纵坐标</b>：红曲线读左轴 (A)、蓝曲线读右轴 (mA)。否则 3.6 A 与 36 mA 相差 100 倍，画在同一刻度上蓝线会贴成一条平线。500 Ω 的 τ=10 ms，一接通电流瞬间冲到 3.6 A 又立刻跌落——电池和电路都受不了；50 kΩ 的 τ=1 s，电流只有 36 mA，安全慢充。右图把电压放到同一坐标、时间只看到 50 ms：500 Ω 约 5τ=50 ms 就充满 2000 V，而 50 kΩ 在 50 ms 内几乎没动——<b>小电阻快但危险，大电阻安全但慢</b>，这正是限流电阻抉择的两难。`;
+}
+/* final full-cycle waveform: charge for ~5τ (5s) to 2000V, then discharge in ~5τ (10ms) — a vertical cliff on an 8s axis */
+function buildFullWave(){
+  const P={x0:70,x1:730,y0:30,y1:400};
+  const X=t=>P.x0+(t/8)*(P.x1-P.x0),Y=u=>P.y1-(u/2000)*(P.y1-P.y0);
+  const QF=s=>$(`[data-fw="${s}"]`);
+  let g="",ax="";
+  [0,500,1000,1500,2000].forEach(u=>{const y=Y(u);
+    g+=`<line class="fw-grid" x1="${P.x0}" y1="${y}" x2="${P.x1}" y2="${y}"/>`;
+    ax+=`<text class="fw-tick" x="${P.x0-12}" y="${y+5}" text-anchor="end">${u}</text>`;});
+  for(let t=0;t<=8;t++){const x=X(t);
+    g+=`<line class="fw-grid" x1="${x}" y1="${P.y0}" x2="${x}" y2="${P.y1}"/>`;
+    ax+=`<text class="fw-tick" x="${x}" y="${P.y1+24}" text-anchor="middle">${t}</text>`;}
+  ax+=`<line class="fw-axis" x1="${P.x0}" y1="${P.y1}" x2="${P.x1}" y2="${P.y1}"/>`;
+  ax+=`<line class="fw-axis" x1="${P.x0}" y1="${P.y0}" x2="${P.x0}" y2="${P.y1}"/>`;
+  ax+=`<text class="fw-axistitle" x="${P.x0-10}" y="${P.y0-12}" text-anchor="end">电压 (V)</text>`;
+  ax+=`<text class="fw-axistitle" x="${P.x1}" y="${P.y1+52}" text-anchor="end">时间 (s)</text>`;
+  QF("grid").innerHTML=g;QF("axis").innerHTML=ax;
+  /* charge: u = 2000 - 1800·e^(-t/1s), t = 0..5s (≈5τ) ; discharge at t=5s for 10ms (invisible on this scale) */
+  const tCharge=5,tauC=1,uAt5=2000-1800*Math.exp(-tCharge/tauC);
+  let d="";
+  for(let k=0;k<=200;k++){const t=k/200*tCharge;d+=(k?"L":"M")+X(t).toFixed(1)+" "+Y(2000-1800*Math.exp(-t/tauC)).toFixed(1);}
+  const tEnd=5+0.01; // 10 ms end, essentially same x as t=5 on an 8s axis
+  d+=`L${X(tEnd).toFixed(1)} ${Y(0).toFixed(1)}`;
+  d+=`L${X(8).toFixed(1)} ${Y(0).toFixed(1)}`;
+  QF("curve").setAttribute("d",d);
+  /* red dashed marker at the discharge instant */
+  const dx=X(5),drop=QF("drop");
+  drop.setAttribute("x1",dx);drop.setAttribute("x2",dx);
+  drop.setAttribute("y1",Y(uAt5));drop.setAttribute("y2",Y(0));
+  QF("notes").innerHTML=
+    `<text class="fw-note-r" x="${X(1.6)}" y="${Y(1020)}">充电 5s</text>`+
+    `<text class="fw-note-b" x="${dx+14}" y="${Y(1150)}">τ=2ms</text>`+
+    `<text class="fw-note-b" x="${dx+14}" y="${Y(120)-6}">10ms结束</text>`;
+  QF("cap").innerHTML=`前 <b>5 s</b>（5τ，τ=R·C=50 kΩ×20 μF=1 s）电容电压从 200 V 按指数规律爬到约 2000 V；t=5 s 开关打到放电侧，τ=(50 Ω+50 Ω)×20 μF=<b>2 ms</b>，仅 <b>10 ms</b>（5τ）就放到 0。放电比充电快约 <b>500 倍</b>，所以在这个 0–8 s 的时间轴上，放电段看起来是一条垂直悬崖——这就是除颤仪「慢储能、瞬时放电」的全貌。`;
+}
+/* when a comparison curve is present the shared x-axis is REAL time, so curves with different τ are distinguishable */
+function updateAxisTicks(cf){
+  const cmp=S.compare,unit=engTau(STEPS*cf.tau),f=unit.u==="s"?1:unit.u==="ms"?1e-3:1e-6;
+  $$('.sc-xtick').forEach(t=>{
+    const k=+t.dataset.k;
+    if(!cmp){t.textContent=`${k}τ`;return;}
+    const v=k*cf.tau/f;
+    t.textContent=k===0?"0":`${fmt(v,v>=10?0:(v>=1?1:2))}`;
+  });
+  $('[data-sc="note"]').textContent=cmp
+    ? `横轴：真实时间 / ${unit.u}（当前 τ=${engTau(cf.tau).n}${engTau(cf.tau).u}）· 纵轴 0~2000 V · 两条曲线共用同一坐标`
+    : `纵轴 0~2000 V · 横轴 0~6τ（以当前设置的 τ 为时间单位）`;
+}
+function curvePath(cf,upto){const n=Math.max(2,Math.ceil(upto*170));let d="";for(let k=0;k<=n;k++){const p=(k/n)*upto;const u=cf.uinf+(cf.u0-cf.uinf)*Math.exp(-p*STEPS);d+=`${k?"L":"M"}${sx(p).toFixed(1)} ${sy(u).toFixed(1)}`;}return d;}
+function currentPath(upto){const n=Math.max(2,Math.ceil(upto*170));let d="";for(let k=0;k<=n;k++){const p=(k/n)*upto;d+=`${k?"L":"M"}${sx(p).toFixed(1)} ${si(Math.exp(-p*STEPS)).toFixed(1)}`;}return d;}
+function placeLabel(sel,text,x,y,anchor){const el=$(sel);if(!el)return;el.textContent=text;el.setAttribute("x",x.toFixed(1));el.setAttribute("y",y.toFixed(1));el.setAttribute("text-anchor",anchor);}
+function drawScope(cf,sm){
+  $('[data-sc="curve"]').setAttribute("d",curvePath(cf,S.prog));
+  $('[data-sc="steady"]').setAttribute("d",`M${SC.x0} ${sy(cf.uinf)} H${SC.x1}`);
+  $('[data-sc="curve-i"]').setAttribute("d",currentPath(S.prog));
+  const cx=sx(S.prog),cur=$('[data-sc="cursor"]');cur.setAttribute("x1",cx);cur.setAttribute("x2",cx);cur.setAttribute("y1",SC.uy0);cur.setAttribute("y2",SC.iy1);
+  const pt=$('[data-sc="pt"]');pt.setAttribute("cx",cx);pt.setAttribute("cy",sy(sm.u));
+  const ptI=$('[data-sc="pt-i"]');ptI.setAttribute("cx",cx);ptI.setAttribute("cy",si(Math.exp(-S.prog*STEPS)));
+  placeLabel('[data-sc="lbl-u0"]',`u(0⁺)=${cf.u0}V`,sx(0)+10,sy(cf.u0)+(cf.u0>1000?22:-12),"start");
+  placeLabel('[data-sc="lbl-inf"]',`u(∞)=${cf.uinf}V`,SC.x1-6,sy(cf.uinf)+(cf.uinf>200?18:-10),"end");
+  const pu=cf.u0+(cf.uinf-cf.u0)*Math.exp(-STEPS);
+  placeLabel('[data-sc="lbl-tau"]',`1τ (63.2%)`,sx(1/STEPS)+10,sy(pu)+20,"start");
+  const ic=eng(cf.i0);
+  placeLabel('[data-sc="lbl-i0"]',`i(0⁺)=${ic.n}${ic.u}`,sx(0)+8,si(1)+22,"start");
+  placeLabel('[data-sc="lbl-itau"]',`1τ 降至 36.8%`,sx(1/STEPS)+8,si(Math.exp(-STEPS))-10,"start");
+}
+
+/* in-plot comparison: previous run kept as a dashed curve, sharing the current axes.
+   x-axis maps to REAL time; each curve uses its own τ so different resistors are visibly different. */
+function drawCompare(cf){
+  const cmp=S.compare,el=$('[data-sc="compare"]');
+  document.body.dataset.compare=cmp?"1":"0";
+  if(!cmp){el.setAttribute("d","");return;}
+  const px=t=>sx(clamp(t/(STEPS*cf.tau),0,1));
+  let d="";
+  for(let k=0;k<=180;k++){
+    const t=k/180*STEPS*cf.tau;
+    const u=cmp.uinf+(cmp.u0-cmp.uinf)*Math.exp(-t/cmp.tau);
+    d+=(k?"L":"M")+px(t).toFixed(1)+" "+sy(u).toFixed(1);
+  }
+  el.setAttribute("d",d);
+  const tu=engTau(cmp.tau);
+  placeLabel('[data-sc="lbl-cmp"]',`虚线 ${cmp.label} · τ=${tu.n}${tu.u}`,sx(0.40),sy(cmp.u0+(cmp.uinf-cmp.u0)*0.42)-12,"start");
+}
+
+function paint(){
+  const cf=config(),sm=sample(cf,S.prog);
+  const frac=clamp(sm.u/US,0,1);
+  $$(".charges .charge-sign").forEach(el=>{const i=+el.dataset.ci;el.style.opacity=i<Math.round(frac*5)?1:.12;});
+  $('[data-cap-volt]').textContent=`u_C = ${fmt(sm.u,0)} V`;
+  $('[data-ro="u"]').textContent=fmt(sm.u,0);
+  const ic=eng(cf.i0);$('[data-ro="i"]').textContent=ic.n;$('[data-ro="iu"]').textContent=ic.u;
+  const tt=engTau(cf.tau);$('[data-ro="tau"]').textContent=tt.n;$('[data-ro="tauu"]').textContent=tt.u;
+  const lo=engTau(3*cf.tau),hi=engTau(5*cf.tau);
+  const conv=lo.u==="s"?1:lo.u==="ms"?1e-3:1e-6;
+  $('[data-ro="trans"]').textContent=`${fmt(3*cf.tau/conv,1)}~${fmt(5*cf.tau/conv,1)}`;
+  $('[data-ro="transu"]').textContent=lo.u;
+  $('[data-ro="w"]').textContent=fmt(sm.w,1);
+  document.documentElement.style.setProperty("--dur-chg",(1.5/S.speed).toFixed(2)+"s");
+  document.documentElement.style.setProperty("--dur-dis",(.5/S.speed).toFixed(2)+"s");
+  document.documentElement.style.setProperty("--beat",(.9/S.speed).toFixed(2)+"s");
+  const isSolo=LEVELS[S.level].solo;
+  $('[data-sc="caption"]').textContent=isSolo
+    ? `充电：R充=${cf.R}Ω，τ=${tt.n}${tt.u}。电容电压 u_C 从 ${cf.u0}V 出发，按指数规律逐渐逼近稳态值 ${cf.uinf}V——起点、终点、快慢正是三要素。`
+    : S.mode==="charge"
+    ? `充电：R充=${cf.R}Ω，τ=${tt.n}${tt.u}。电压 u_C 由 ${cf.u0}V 升到 ${cf.uinf}V（渐升），电流 i 由 ${ic.n}${ic.u} 衰减到 0（渐降）——两者按同一个 τ 同步变化；初始电流 ${cf.R===500?"过大，会拖垮电池/烧毁电路":"在可接受范围"}。`
+    : `放电：R放=${S.rfin}Ω + R人=${S.rbody}Ω，τ=${tt.n}${tt.u}。电压 u_C 由 ${cf.u0}V 衰减到 0，电流 i 由 ${ic.n}${ic.u} 同步衰减到 0；${cf.Rtot<=150?"电流在安全范围，可有效除颤":"电流偏小，达不到除颤效果"}。`;
+  drawScope(cf,sm);
+  drawCompare(cf);updateAxisTicks(cf);
+  if(S.compare){
+    const t2=engTau(S.compare.tau),t1=engTau(cf.tau);
+    $('[data-sc="leg-now"]').textContent=`当前 · τ=${t1.n}${t1.u}`;
+    $('[data-sc="leg-cmp"]').textContent=`对比 · ${S.compare.label} · τ=${t2.n}${t2.u}`;
+  }
+}
+function tick(now){
+  const dt=S.last?Math.min((now-S.last)/1000,1/30):1/60;S.last=now;
+  if(S.playing){
+    document.body.dataset.scope="live"; // keep the screen lit for the whole run, not just at the end
+    S.prog=clamp(S.prog+(dt/RUN_SEC)*S.speed,0,1);
+    if(S.prog>=1){setRunning(false);onRunDone();}
+  }
+  paint();
+  S.frame=S.playing&&!document.hidden?requestAnimationFrame(tick):0;
+}
+function kick(){if(!S.frame){S.last=0;S.frame=requestAnimationFrame(tick);}}
+function setRunning(on){S.playing=on;document.body.dataset.running=on?"1":"0";$('[data-act="run"]').textContent=on?"▶ 运行中…":"▶ 开始实验";if(on)kick();}
+function startRun(){
+  if(S.prog>=1)S.prog=0;
+  document.body.dataset.scope="live"; // light up immediately so the curve grows in sync with the experiment
+  setRunning(true);
+  paint(); // draw the starting point right away, before the first animation frame
+}
+function isNarrow(){return window.matchMedia("(max-width:1040px)").matches;}
+function scrollToCard(sel){const el=$(sel);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}
+function onRunDone(){
+  const cf=config(),i=S.level,lv=LEVELS[i];
+  S.observed={mode:S.mode,R:cf.R,rfin:S.rfin,rbody:S.rbody,Rtot:cf.Rtot,tau:cf.tau,u0:cf.u0,uinf:cf.uinf,i0:cf.i0,trans:cfgTrans(cf.tau),w:0.5*C*Math.max(cf.u0,cf.uinf)**2};
+  S.results[i]=S.observed;
+  if(i===1&&S.preds[i]==="500"){
+    document.body.classList.add("danger");
+    setTimeout(()=>document.body.classList.remove("danger"),3600);
+  }
+  if(i===3&&S.rfin===50){
+    const ab=$('[data-amp-burst]');if(ab){ab.classList.add("on");setTimeout(()=>ab.classList.remove("on"),2600);}
+  }
+  if(S.phase==="o"){
+    renderQuest();questMsg("实验完成，数据已记录到本关。");
+    if(isNarrow())setTimeout(()=>scrollToCard(".quest"),420);
+  }
+}
+let toastT=0;
+function toast(msg){const el=$('[data-toast]');if(!el)return;el.textContent=msg;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2600);}
+function selectSeg(group,attr,value){$$(`.seg-btn`,group).forEach(b=>b.classList.toggle("is-on",b.getAttribute(attr)===String(value)));}
+function syncModeUI(){
+  document.body.dataset.mode=S.mode;
+  // the fixed 500Ω vs 50kΩ comparison belongs to the charging-resistor lessons (level 2/3), not to level 1 or discharge
+  document.body.dataset.duo=(S.mode==="charge"&&!LEVELS[S.level].solo)?"on":"off";
+  // single-pole double-throw blade flips toward the active contact (matches the PPT)
+  const blade=$("[data-sw-blade]");
+  if(blade){blade.setAttribute("x2",S.mode==="charge"?"425":"515");blade.setAttribute("y2","150");}
+  $$(".mode-tab").forEach(b=>b.classList.toggle("is-on",b.dataset.mode===S.mode));
+  $('[data-ctrl="rchg"]').style.opacity=S.mode==="charge"?1:.5;
+  $('[data-ctrl="rfin"]').style.opacity=S.mode==="discharge"?1:.5;
+  $('[data-ctrl="rbody"]').style.opacity=S.mode==="discharge"?1:.5;
+  $('[data-bigstate]').textContent=S.mode==="charge"?"充电 · 慢储能":"放电 · 瞬时除颤";
+  $('[data-bigsub]').innerHTML=S.mode==="charge"?"电源经 R充 给电容充电，约 3~5 秒":"电容经人体放电，约 10 毫秒，电流穿过心脏";
+  $('[data-scene-caption]').textContent=S.mode==="charge"?"充电回路：电源 → 开关 → R充 → 电容 → 回路":"放电回路：电容 → R放 → 人体 → 回路（电源已断开）";
+  $('[data-rchg-label]').textContent=S.rchg>=1000?(S.rchg/1000)+" kΩ":S.rchg+" Ω";
+  $('[data-rfin-label]').textContent=S.rfin+" Ω";
+  $('[data-rbody-label]').textContent="R人="+S.rbody+"Ω";
+}
+/* changing a control arms the previous completed run as the in-plot comparison curve */
+function onControlChange(){
+  const o=S.results[S.level],lv=LEVELS[S.level];
+  if(o&&lv.kind!=="superpose"){
+    S.compare={tau:o.tau,u0:o.u0,uinf:o.uinf,
+      label:o.mode==="charge"?`R充=${o.R}Ω`:`R放=${o.rfin}Ω·R人=${o.rbody}Ω`};
+  }else S.compare=null;
+  paint();
+}
+function bindControls(){
+  $$(".mode-tab").forEach(b=>b.addEventListener("click",()=>{S.mode=b.dataset.mode;S.prog=0;setRunning(false);syncModeUI();onControlChange();}));
+  $$('[data-ctrl="rchg"] .seg-btn').forEach(b=>b.addEventListener("click",()=>{S.rchg=+b.dataset.r;selectSeg($('[data-ctrl="rchg"] .seg'),"data-r",S.rchg);if(S.mode!=="charge")S.mode="charge";S.prog=0;setRunning(false);syncModeUI();onControlChange();}));
+  $$('[data-ctrl="rfin"] .seg-btn').forEach(b=>b.addEventListener("click",()=>{S.rfin=+b.dataset.r;selectSeg($('[data-ctrl="rfin"] .seg'),"data-r",S.rfin);if(S.mode!=="discharge")S.mode="discharge";S.prog=0;setRunning(false);syncModeUI();onControlChange();}));
+  $$('[data-ctrl="rbody"] .seg-btn').forEach(b=>b.addEventListener("click",()=>{S.rbody=+b.dataset.r;selectSeg($('[data-ctrl="rbody"] .seg'),"data-r",S.rbody);if(S.mode!=="discharge")S.mode="discharge";S.prog=0;setRunning(false);syncModeUI();onControlChange();}));
+  $('[data-act="run"]').addEventListener("click",startRun);
+  $('[data-act="pause"]').addEventListener("click",()=>setRunning(false));
+  $('[data-act="reset"]').addEventListener("click",()=>{setRunning(false);S.prog=0;delete S.results[S.level];renderQuest();paint();});
+  $('[data-speed]').addEventListener("input",e=>{S.speed=+e.target.value;paint();});
+}
+
+/* ========== INTERACTION CHECKLIST ========== */
+const CL_TASKS=[
+  "选电流路径 → 运行充电，看 uC 同步爬升 → 选电容充电特性",
+  "预测限流电阻 → 500 Ω 红屏报警 / 50 kΩ 缓升 → 选根本原因",
+  "预测 τ → 运行充电曲线 → 切换电阻同图对比，选 τ=RC 关系",
+  "预测 R放 → 断崖曲线与 20 A 除颤 → 选 τ 短的原因",
+  "预测阻抗突变 → 同屏对比电流变小/时间变长 → 生成报告求助 AI"
+];
+let clMsgT=0;
+function clMsg(t){const el=$('[data-clmsg]');if(!el)return;el.textContent=t;clearTimeout(clMsgT);clMsgT=setTimeout(()=>{el.textContent="";},3200);}
+function renderChecklist(){
+  const grid=$('[data-checklist]');if(!grid)return;
+  grid.innerHTML=LEVELS.map((lv,i)=>{
+    const done=S.done[i],cur=i===S.level,locked=i>=S.unlocked;
+    const cls=(done?"is-done":cur?"is-current":"")+(locked?" locked":"");
+    const state=done?"✓ 已通关":locked?"未解锁":cur?"进行中":"待开始";
+    const step=(k,ok,now)=>`<span class="cl-step ${ok?"ok":""} ${now&&!ok?"now":""}">${k}</span>`;
+    const nowP=cur&&S.phase==="p",nowO=cur&&S.phase==="o",nowE=cur&&(S.phase==="e"||S.phase==="done");
+    return `<button type="button" class="cl-item ${cls}" data-goto="${i}">
+      <span class="cl-top"><span class="cl-no">第 ${lv.no} 关</span><span class="cl-state">${state}</span></span>
+      <span class="cl-name">${lv.icon} ${lv.name}</span>
+      <span class="cl-task">${CL_TASKS[i]}</span>
+      <span class="cl-steps">${step("P",!!S.preds[i],nowP)}${step("O",!!S.results[i],nowO)}${step("E",done,nowE)}</span>
+    </button>`;
+  }).join("");
+  const n=S.done.filter(Boolean).length,ok=n===5,rep=$('[data-clreport]');
+  rep.classList.toggle("unlocked",ok);
+  $('[data-clreport-state]').textContent=ok
+    ?"已解锁 · 生成报告 → 一键复制 → 粘贴到学习通 / 复制 AI 追问词"
+    :`未解锁 · 已完成 ${n}/5 关，全部通关后才能生成学情报告`;
+  updateChecklistFocus();
+}
+function updateChecklistFocus(){
+  const f=document.body.dataset.focus||"predict";
+  const on={p:f==="predict",mode:f==="experiment",ctrl:f==="experiment",run:f==="experiment",
+    scope:f==="experiment"||f==="result",contrast:f==="result",explain:f==="result",report:f==="report"};
+  $$('[data-tool]').forEach(el=>el.classList.toggle("now",!!on[el.dataset.tool]));
+}
+function bindChecklist(){
+  const box=$('.checklist');
+  box.addEventListener("click",e=>{
+    const t=e.target.closest("[data-act],[data-goto]");if(!t)return;
+    if(t.dataset.act==="toggle-checklist"){
+      const c=box.classList.toggle("collapsed");
+      t.textContent=c?"展开清单":"收起清单";return;
+    }
+    if(t.hasAttribute("data-goto")){
+      const g=t.dataset.goto;
+      if(g==="r"){
+        if(S.done.every(Boolean))scrollToCard(".report");
+        else clMsg(`还需完成 ${5-S.done.filter(Boolean).length} 关，学情报告才会解锁。`);
+        return;
+      }
+      const i=+g;
+      if(i>=S.unlocked){clMsg(`第 ${i+1} 关还没解锁，请先完成前面的关卡。`);return;}
+      goLevel(i);scrollToCard(".quest");
+    }
+  });
+}
+
+/* ========== EXPLAIN INPUT GUARD ========== */
+const MIN_EXPLAIN=10;
+function validChars(t){return (t.match(/[\u4e00-\u9fa5A-Za-z0-9]/g)||[]).length;}
+function explainIssue(t){
+  const text=(t||"").trim(),n=validChars(text);
+  if(!text)return"请先写下你的解释草案。";
+  if(n<MIN_EXPLAIN)return`解释太短：目前只有 ${n} 个有效字，请至少写 ${MIN_EXPLAIN} 个字（公式里的物理量也算）。`;
+  const body=text.replace(/\s/g,""),nonSpace=body.length;
+  if(nonSpace&&n/nonSpace<0.5)return"解释里符号太多：请用完整句子说明，不要只堆符号或标点。";
+  const cnt={};for(const ch of body)cnt[ch]=(cnt[ch]||0)+1;
+  const most=Math.max(...Object.values(cnt),0);
+  if(nonSpace&&most/nonSpace>0.7)return"解释里重复字符太多：请用自己的话写完整句子。";
+  return"";
+}
+function updateExplainMeter(){
+  const ta=$('[data-explain]'),m=$('[data-explain-meter]');if(!ta||!m)return;
+  const n=validChars(ta.value),ok=n>=MIN_EXPLAIN;
+  m.classList.toggle("good",ok);m.classList.toggle("bad",!!ta.value.trim()&&!ok);
+  $('[data-em-count]',m).textContent=n;
+  const bar=$('[data-em-bar]',m);if(bar)bar.style.width=Math.min(100,n/MIN_EXPLAIN*100).toFixed(0)+"%";
+  $('[data-em-state]',m).textContent=ok?"可以完成本关":(ta.value.trim()?`还需 ${MIN_EXPLAIN-n} 个有效字`:"手写，不收粘贴");
+}
+
+/* ========== QUEST STATE MACHINE ========== */
+function applySetup(lv){
+  S.compare=null;document.body.dataset.compare="0";
+  document.body.dataset.solo=lv.solo?"1":"0";
+  const svg=$('.scope-svg'),short=!!lv.solo;
+  if(svg)svg.setAttribute("viewBox",short?"0 0 580 190":"0 0 580 330");
+  $$('.sc-xtick').forEach(t=>t.setAttribute("y",short?SC.uy1+17:SC.iy1+17));
+  S.mode=lv.setup.mode;S.rchg=lv.setup.rchg;S.rfin=lv.setup.rfin;S.rbody=lv.setup.rbody;
+  S.prog=0;setRunning(false);
+  selectSeg($('[data-ctrl="rchg"] .seg'),"data-r",S.rchg);
+  selectSeg($('[data-ctrl="rfin"] .seg'),"data-r",S.rfin);
+  selectSeg($('[data-ctrl="rbody"] .seg'),"data-r",S.rbody);
+  syncModeUI();paint();
+}
+function goLevel(i){
+  if(i<0||i>4||i>=S.unlocked)return;
+  S.level=i;
+  S.phase=S.done[i]?"done":(S.preds[i]?"o":"p");
+  applySetup(LEVELS[i]);renderQuest();updateProgress();
+}
+function updateProgress(){
+  const n=S.done.filter(Boolean).length;
+  $('[data-progress]').textContent=`闯关进度 ${n} / 5`;
+  $('[data-toprogress]').textContent=`${n} / 5`;
+  $('[data-qcount]').textContent=`第 ${S.level+1} / 5 关`;
+  renderChecklist();
+}
+function renderMap(){
+  const map=$('[data-qmap]');
+  map.innerHTML=LEVELS.map((lv,i)=>{
+    const cls=i===S.level?"is-current":S.done[i]?"is-done":(i>=S.unlocked?"locked":"");
+    const dot=S.done[i]?"✓":lv.no;
+    return `<div class="qmap-step ${cls}" data-act="map" data-goto="${i}"><div class="qmap-dot">${dot}</div><span class="qmap-label">${lv.name}</span></div>`;
+  }).join("");
+}
+function predText(i){
+  const lv=LEVELS[i],v=S.preds[i],o=lv.pred.opts.find(o=>o[0]===v);
+  return o?o[1]:"（未作答）";
+}
+function evidenceText(i){
+  const o=S.results[i];if(!o)return"";
+  const t=engTau(o.tau),cur=eng(o.i0);
+  const map={1:`本次实验：<b>充电</b>模式，电源经 R充=${o.R} Ω 送入电容，人体支路未参与；τ = ${t.n} ${t.u}。`,
+    2:`本次实测：R充 = <b>${o.R} Ω</b>，i(0⁺) = <b>${cur.n} ${cur.u}</b>，τ = ${t.n} ${t.u}。切回 50 kΩ 时对应 36 mA / 1 s。`,
+    3:`本次实测：u(0⁺) = ${o.u0} V，u(∞) = ${o.uinf} V，τ = <b>${t.n} ${t.u}</b>，过渡时间 ${o.trans}，储能 ${fmt(o.w,0)} J。`,
+    4:`本次实测：R放 = ${o.rfin} Ω + R人 = ${o.rbody} Ω，i(0⁺) = <b>${cur.n} ${cur.u}</b>，τ = <b>${t.n} ${t.u}</b>。R放=500 Ω 时仅 3.64 A。`,
+    5:`本次实测：R人 = <b>${o.rbody} Ω</b>，总阻 ${o.Rtot} Ω，τ = <b>${t.n} ${t.u}</b>，i(0⁺) = <b>${cur.n} ${cur.u}</b>；对比 50 Ω 时的 2 ms / 20 A。`};
+  return map[i]||"";
+}
+function obsCells(o){
+  if(!o)return '<div class="observe-task">尚未跑完一次完整实验。点上面的「开始本次实验」，曲线跑完即自动记录。</div>';
+  const t=engTau(o.tau),cur=eng(o.i0);
+  const cells=[["工作模式",o.mode==="charge"?"充电":"放电"],["回路总电阻",`${o.Rtot} Ω`],
+    ["初始值 u(0⁺)",`${o.u0} V`],["稳态值 u(∞)",`${o.uinf} V`],
+    ["时间常数 τ",`${t.n} ${t.u}`],["初始电流 i(0⁺)",`${cur.n} ${cur.u}`],
+    ["过渡 3~5τ",o.trans],["电容储能 W",`${fmt(o.w,0)} J`]];
+  return `<div class="obs-grid">${cells.map(([k,v])=>`<div class="obs-cell"><span>${k}</span><b>${v}</b></div>`).join("")}</div>`;
+}
+function renderQuest(){
+  const i=S.level,lv=LEVELS[i],ph=S.phase;
+  renderMap();updateProgress();
+  $$('[data-phase-pill]').forEach(p=>{
+    const k=p.dataset.phasePill;
+    p.classList.toggle("on",k===ph);
+    p.classList.toggle("ok",(k==="p"&&!!S.preds[i])||(k==="o"&&!!S.results[i])||(k==="e"&&S.done[i]));
+  });
+  const body=$('[data-quest-body]');
+  const head=`<div class="quest-head"><span class="lv-pill">第 ${lv.no} 关 / 5</span><span class="lv-status ${S.done[i]?"done":""}">${S.done[i]?"已通关":(S.unlocked>i?"进行中":"未解锁")}</span></div>
+    <h2 class="quest-title">${lv.icon} ${lv.name}</h2><p class="quest-story">${lv.story}</p>`;
+  let h="";
+  if(ph==="p"){
+    const opts=lv.pred.opts.map(([v,t])=>`<label><input type="radio" name="pred" value="${v}" ${S.preds[i]===v?"checked":""}> ${t}</label>`).join("");
+    h=head+`<div class="bet-title">先下注 · Predict 预测</div>
+      <div class="q"><p>${lv.pred.q}</p>${opts}</div>
+      <button type="button" class="run-btn wide-btn" data-act="lock" ${S.preds[i]?"":"disabled"}>锁定预测，去做实验 →</button>
+      <p class="quest-tip">预测不扣分：它只记录你的第一直觉，稍后和实测对照。</p>`;
+  }else if(ph==="o"){
+    const k=lv.kind;
+    if(k==="direct"){
+      h=head+`<div class="your-bet">你的预测：<b>${predText(i)}</b></div>
+        <div class="observe-task">${lv.story}</div>
+        <button type="button" class="run-btn wide-btn" data-act="do-run">▶ 运行并与第 4 关同屏对比</button>
+        <div class="quest-msg" data-quest-msg></div>
+        ${S.results[i]?contrastChart(i)+obsCells(S.results[i]):""}
+        <button type="button" class="ghost-btn wide-btn" data-act="to-e" ${S.results[i]?"":"disabled"}>查看对比结论 →</button>
+        <p class="quest-tip">完成后无需再答解释题，直接进入「生成报告向 AI 求助」环节。</p>`;
+    }else{
+      h=head+`<div class="your-bet">你的预测：<b>${predText(i)}</b></div>
+        <div class="observe-task">${lv.observe}</div>
+        <button type="button" class="run-btn wide-btn" data-act="do-run">▶ 开始本次实验</button>
+        <div class="quest-msg" data-quest-msg></div>
+        ${S.results[i]?contrastChart(i)+obsCells(S.results[i]):""}
+        <button type="button" class="ghost-btn wide-btn" data-act="to-e" ${S.results[i]?"":"disabled"}>看结果，写解释 →</button>
+        <p class="quest-tip">实验跑完自动记录三要素与电流；未跑完不能进入解释。</p>`;
+    }
+  }else if(ph==="e"){
+    const note=`<div class="evidence">观察证据（自动带入）：${evidenceText(i)}</div>`;
+    const gate=!lv.check?"":`<div class="q choice-gate"><p>${lv.check.q}</p>${lv.check.opts.map((o,j)=>`<label><input type="radio" name="choice" value="${j}" ${S.explChoice[i]===j?"checked":""}> ${o}</label>`).join("")}</div>`;
+    h=head+contrastChart(i)+note+gate+`<div class="q"><p>用自己的话补一句解释（选填，禁用粘贴）</p>
+        <textarea data-explain rows="3" placeholder="${lv.explainHint||"用 τ、R、C、u 等物理量说明"}">${S.expls[i]||""}</textarea>
+        <div class="explain-meter" data-explain-meter>
+          <span>有效字数 <b data-em-count>0</b> / 至少 <b>10</b> · 用 τ、R、C、u 等物理量说明</span>
+          <span class="em-bar"><i data-em-bar></i></span>
+          <span data-em-state>手写，不收粘贴</span>
+        </div>
+      </div>
+      <button type="button" class="run-btn wide-btn" data-act="finish">${S.done[i]?"更新解释":"完成本关 →"}</button>
+      <div class="quest-msg" data-quest-msg></div>
+      <p class="quest-tip">解释题必须选对才能解锁下一关，选错会提示重新观察波形。文本框选填，禁粘贴；生成报告后可一键复制。</p>`;
+  }else{
+    if(lv.kind==="direct"){
+      h=head+`<div class="verdict ok">本关已完成 · 你识别了阻抗突变的影响：τ 变长、电流变小，除颤能量不足。</div>
+        <button type="button" class="big-report-btn" data-act="open-report">📋 生成学前报告，向 AI 求助 →</button>
+        <p class="quest-tip">点击后全屏展示数据档案，可一键复制或跳转到学习通 AI 实践环节。</p>`;
+    }else{
+      const ok=S.preds[i]===lv.pred.correct;
+      const chosen=lv.check?(lv.check.opts[S.explChoice[i]]||"（未作答）"):"（找点已完成）";
+      h=head+`<div class="verdict ok">本关已完成${ok?" · 预测命中":" · 预测已修正"}。${lv.predFeedback||""}</div>
+        <div class="your-bet">你的解释：<b>${chosen}</b>${S.expls[i]?"<br>补充："+S.expls[i].slice(0,60):""}</div>
+        <button type="button" class="ghost-btn wide-btn" data-act="re-explain">修改我的解释</button>
+        <button type="button" class="run-btn wide-btn" data-act="next-level">进入下一关 →</button>
+        <p class="quest-tip">下一关的参数已自动设好，预测仍要你自己下注。</p>`;
+    }
+  }
+  body.innerHTML=h;
+  $$('[data-act="prev"]').disabled=i===0;
+  $('[data-act="next"]').disabled=i>=S.unlocked-1;
+  updateFocus();
+  updateExplainMeter();
+  animateContrast();
+}
+/* progressive focus: decide which workspace is visible + what to do next */
+function updateFocus(){
+  const i=S.level,ph=S.phase,n=i+1,lv=LEVELS[i];
+  const allDone=S.done.every(Boolean);
+  let focus,hint;
+  if(ph==="p"){
+    focus="predict";
+    $('[data-guide-num]').textContent=`第 ${n} 关 · 第 1 步 / 4`;
+    $('[data-guide-label]').textContent="现在做：";
+    $('[data-guide-action]').textContent="在「闯关探究」里选一个预测答案";
+    hint="实验台和波形已收起——先下注预测，锁定后才会展开。预测不扣分。";
+  }else if(ph==="o"&&!S.results[i]){
+    focus="experiment";
+    $('[data-guide-num]').textContent=`第 ${n} 关 · 第 2 步 / 4`;
+    $('[data-guide-label]').textContent="现在做：";
+    $('[data-guide-action]').textContent="点闯关面板里的「开始本次实验」";
+    hint="实验台已展开。点闯关面板的「开始本次实验」，看电流流动、电荷增减和波形。";
+  }else if(ph==="o"){
+    focus="result";
+    $('[data-guide-num]').textContent=`第 ${n} 关 · 第 2 步 / 4`;
+    $('[data-guide-label]').textContent="观察完成：";
+    $('[data-guide-action]').textContent="点「看结果，写解释」进入下一步";
+    hint="实验数据已记录到本关。对照你的预测，看看是命中还是需要修正。";
+  }else if(ph==="e"){
+    focus="result";
+    $('[data-guide-num]').textContent=`第 ${n} 关 · 第 3 步 / 4`;
+    $('[data-guide-label]').textContent="现在做：";
+    $('[data-guide-action]').textContent="根据带入的观察证据，写下你的解释草案";
+    hint="解释框已自动填入实测数据。写完点「完成本关」即可解锁下一关。";
+  }else{
+    focus="result";
+    $('[data-guide-num]').textContent=`第 ${n} 关 · 已完成`;
+    $('[data-guide-label]').textContent=allDone?"全部通关：":"本关完成：";
+    $('[data-guide-action]').textContent=allDone?"到下方生成学情报告":"点「进入下一关」继续";
+    hint=allDone?"五关全部通关，学情报告区已展开，可生成并复制。":"可以修改解释，或进入下一关。";
+  }
+  if(allDone)focus="report";
+  document.body.dataset.focus=focus;
+  $('[data-guide-hint]').textContent=hint;
+  if(ph==="o"&&!S.results[i]){
+    $('[data-guide-action]').textContent="点闯关面板里的「开始本次实验」";
+    hint="实验台已展开。点按钮后波形区点亮，uC 曲线随充放电过程同步生长。";
+  }else if(ph==="e"){
+    $('[data-guide-action]').textContent="解释选择题必须选对，才能解锁下一关";
+  }
+  const ran=!!S.results[i]||S.playing;
+  document.body.dataset.scope=ran?"live":"wait";
+  document.body.dataset.find="0";
+  $('[data-taskcard]').textContent=`第 ${n} 关 · ${lv.name}`;
+  const canRun=ph==="o"&&!S.playing&&!!S.preds[i];
+  $('[data-act="run"]').disabled=!canRun;
+  const cur=ph==="p"?"p":(!ran?"o":(ph==="e"?"e":(ph==="done"?"e":"w")));
+  $$('[data-step]').forEach(el=>{
+    const k=el.dataset.step,done=k==="p"?(ph!=="p"):(k==="o"?ran:(k==="w"?ran:(ph==="e"||ph==="done")));
+    el.classList.toggle("on",k===cur);el.classList.toggle("ok",done&&k!==cur);
+  });
+  updateChecklistFocus();
+}
+function questMsg(msg){const el=$('[data-quest-msg]');if(el)el.textContent=msg;}
+function bindQuest(){
+  const q=$('.quest');
+  q.addEventListener("change",e=>{
+    const t=e.target;
+    if(t.name==="pred"){S.preds[S.level]=t.value;const b=$('[data-act="lock"]');if(b)b.disabled=false;}
+    if(t.name==="choice"){S.explChoice[S.level]=+t.value;}
+  });
+  q.addEventListener("input",e=>{
+    if(e.target.hasAttribute("data-explain")){S.expls[S.level]=e.target.value;updateExplainMeter();}
+  });
+  q.addEventListener("paste",e=>{
+    if(e.target.hasAttribute("data-explain")){
+      e.preventDefault();
+      questMsg("解释要自己组织语言，不能直接粘贴；边做实验边记数据，再写自己的话。");
+    }
+  });
+  q.addEventListener("drop",e=>{
+    if(e.target.hasAttribute("data-explain")){
+      e.preventDefault();questMsg("解释框不接受拖入内容，请手动输入。");
+    }
+  });
+  q.addEventListener("click",e=>{
+    const b=e.target.closest("[data-act]");if(!b)return;
+    const a=b.dataset.act,i=S.level,lv=LEVELS[i];
+    if(a==="map"){goLevel(+b.dataset.goto);}
+    else if(a==="lock"){
+      if(!S.preds[i]){questMsg("请先选择你的预测。");return;}
+      S.phase="o";renderQuest();
+    }
+    else if(a==="do-run"){
+      S.prog=0;
+      document.body.dataset.scope="live";
+      startRun();
+      if(isNarrow())setTimeout(()=>scrollToCard(".stage"),120);
+    }
+    else if(a==="to-e"){
+      if(!S.results[i]){questMsg("请先跑完一次完整实验。");return;}
+      if(lv.kind==="direct"){
+        S.done[i]=true;S.unlocked=5;S.phase="done";renderQuest();updateProgress();updateReportGate();return;
+      }
+      S.phase="e";renderQuest();
+    }
+    else if(a==="finish"){
+      const ck=lv.check;
+      if(ck&&S.explChoice[i]!==ck.correct){
+        toast("请重新观察波形，再选一次。");
+        questMsg("解释未通过：回到波形再看一眼，选对才能解锁下一关。");
+        return;
+      }
+      const ta=$('[data-explain]');
+      if(ta&&ta.value.trim()){
+        const issue=explainIssue(ta.value);
+        if(issue){questMsg(issue);updateExplainMeter();return;}
+        S.expls[i]=ta.value;
+      }else S.expls[i]="";
+      S.done[i]=true;S.unlocked=Math.min(5,Math.max(S.unlocked,i+2));S.phase="done";renderQuest();updateProgress();updateReportGate();
+    }
+    else if(a==="open-report"){openReportModal();}
+    else if(a==="re-explain"){S.phase="e";renderQuest();}
+    else if(a==="next-level"){
+      if(i<4)goLevel(i+1);
+      else{flash("五关已通关，去下方生成学习报告吧。");document.querySelector(".report").scrollIntoView({behavior:"smooth",block:"start"});}
+    }
+    else if(a==="prev"){goLevel(i-1);}
+    else if(a==="next"){goLevel(i+1);}
+  });
+}
+
+/* ========== REPORT ========== */
+function allDone(){return S.done.every(Boolean);}
+function updateReportGate(){
+  const ok=allDone(),n=S.done.filter(Boolean).length;
+  const lock=$('[data-lock]');
+  lock.classList.toggle("unlocked",ok);
+  lock.textContent=ok?"五关全部通关，学情报告已解锁：可生成并复制。":`需完成全部 5 关闯关后，才能生成学情报告。（已完成 ${n}/5 关）`;
+  ['gen','copy','ai-copy'].forEach(a=>{$('[data-act="'+a+'"]').disabled=!ok;});
+  const box=$('[data-report]');box.disabled=!ok;
+  if(!ok){box.value="";$('[data-status]').textContent="";}
+  renderChecklist();
+}
+function verdict(i){
+  const v=S.preds[i],ok=v===LEVELS[i].pred.correct;
+  return v?(ok?"✔ 命中":"✘ 需修正"):"（未作答）";
+}
+function genReport(showStatus=true){
+  if(!allDone()){flash("请先完成全部 5 关闯关，才能生成学情报告。");return "";}
+  const L=[];
+  L.push("《一阶电路的全响应及三要素》闯关式 POE 学情报告");
+  L.push("════════════════════════════════════════");
+  L.push(`姓名：${$('[data-field=name]').value.trim()||"—"}    班级：${$('[data-field=cls]').value.trim()||"—"}`);
+  L.push(`闯关进度：${S.done.filter(Boolean).length}/5    预测命中：${LEVELS.filter((_,i)=>S.preds[i]===LEVELS[i].pred.correct).length}/5`);
+  L.push("案例：心脏除颤仪参数设计（C = 20 μF，Us = 2000 V，R人 = 50 Ω / 150 Ω）");
+  L.push("");
+  L.push("【五关闯关记录 · 预测 → 观察 → 解释】");
+  LEVELS.forEach((lv,i)=>{
+    const o=S.results[i];
+    L.push("");
+    L.push(`第 ${lv.no} 关 ${lv.name}  ${S.done[i]?"[已通关]":"[未完成]"}`);
+    L.push(`  P 预测：${predText(i)}  ${verdict(i)}`);
+    if(o){
+      const t=engTau(o.tau),cur=eng(o.i0);
+      L.push(`  O 观察：${o.mode==="charge"?"充电":"放电"}模式，R充=${o.R}Ω、R放=${o.rfin}Ω、R人=${o.rbody}Ω；u(0⁺)=${o.u0}V，u(∞)=${o.uinf}V，τ=${t.n}${t.u}，i(0⁺)=${cur.n}${cur.u}，过渡${o.trans}，W=${fmt(o.w,0)}J`);
+    }else L.push("  O 观察：（尚未完成本关实验）");
+    const ck=lv.check;
+    const ans=ck?(ck.opts[S.explChoice[i]]||"（未作答）"):"（直接破局）";
+    L.push(`  E 解释：${ans}${S.expls[i]?"｜补充："+(S.expls[i].replace(/\s+/g," ").trim()):""}`);
+  });
+  L.push("");L.push("【三要素法小结】");
+  L.push("u(t) = u(∞) + [u(0⁺) − u(∞)]·e^(−t/τ)");
+  L.push("· 充电（R充=50kΩ）：u(t)=2000+(200−2000)·e^(−t/1s)，τ=1 s，过渡 3~5 s（慢储能）");
+  L.push("· 放电（R放=50Ω+R人=50Ω）：u(t)=2000·e^(−t/2ms)，τ=2 ms，过渡 6~10 ms（瞬时除颤）");
+  L.push("· 时间比约 500 倍：以安全为代价牺牲速度，再以储能换取瞬间的爆发。");
+  L.push("");L.push("【学习通 AI 实践环节 · 追问引导词】");
+  L.push(aiPrompt());
+  L.push("");L.push("────────────────────────────────────────");
+  L.push("由《电路原理》闯关式 POE 沉浸实验自动生成");
+  const text=L.join("\n");$('[data-report]').value=text;
+  if(showStatus)$('[data-status]').textContent="报告已生成，可一键复制粘贴到学习通；AI 追问词也可单独复制。";
+  return text;
+}
+function aiPrompt(){
+  const wrong=LEVELS.map((lv,i)=>i).filter(i=>S.preds[i]&&S.preds[i]!==LEVELS[i].pred.correct);
+  const L=[];
+  L.push("请作为《电路原理》课程助教，针对我的闯关实验报告做苏格拉底式追问辅导（先追问，不要直接给全部答案）。");
+  L.push("使用方式：把本段文字粘贴到学习通 AI 实践环节作为提示词；请逐条追问，等我回复后再给提示，不要一次性写完全部答案。");
+  if(wrong.length)L.push(`1. 我在第 ${wrong.map(i=>i+1).join("、")} 关预测有误，请逐题指出错在哪里，并各追问一个关键问题让我自己修正。`);
+  else L.push("1. 我的预测全部命中，请追问我：为什么 τ 由 R 与 C 决定，却与电源电压无关？");
+  L.push("2. 请结合我记录的 u(0⁺)、u(∞)、τ 数据，追问三要素各自如何决定波形，并指出我的解释草案里哪里没有用到实测数据，要我用公式复述一次。");
+  L.push("3. 请追问：充电 τ≈1 s 与放电 τ≈2 ms 相差约 500 倍，工程上这样取舍的安全与效能依据是什么？");
+  L.push("4. 请追问：人体阻抗升到 150 Ω 后电流变小，现代除颤仪怎样做阻抗补偿（双相波 / 自动调压 / 脉宽调整）？");
+  L.push("以下为我的完整闯关记录，请据此逐条追问：");
+  LEVELS.forEach((lv,i)=>{
+    const o=S.results[i];
+    const ck=lv.check,ans=ck?(ck.opts[S.explChoice[i]]||"未作答"):"直接破局";
+    L.push(`第${i+1}关 ${lv.name}｜预测：${predText(i)} ${verdict(i)}｜观察：${o?`τ=${engTau(o.tau).n}${engTau(o.tau).u}，i(0⁺)=${eng(o.i0).n}${eng(o.i0).u}`:"未完成"}｜解释：${ans}${S.expls[i]?"｜补充："+(S.expls[i].replace(/\s+/g," ").slice(0,60)):""}`);
+  });
+  L.push("");L.push("【回写要求】每次追问后，请指出我的解释哪些已引用观察数据、哪些还在套公式，并再给一个更具体的追问。");
+  return L.join("\n");
+}
+async function copyText(text,okMsg,sel){
+  let ok=false;
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);ok=true;}}catch(e){ok=false;}
+  if(!ok){
+    const ta=document.createElement("textarea");ta.value=text;ta.setAttribute("readonly","");
+    ta.style.position="fixed";ta.style.top="-1000px";ta.style.left="0";document.body.appendChild(ta);
+    const sel=window.getSelection();const prev=sel.rangeCount?sel.getRangeAt(0).cloneRange():null;
+    ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);
+    try{ok=document.execCommand("copy");}catch(e){ok=false;}
+    document.body.removeChild(ta);if(prev){sel.removeAllRanges();sel.addRange(prev);}
+  }
+  const st=$(sel||"[data-status]");st.textContent=ok?okMsg:"自动复制受浏览器限制：请点击报告框手动全选（Ctrl/Cmd+A）后复制。";
+}
+function bindReport(){
+  $('[data-act="gen"]').addEventListener("click",()=>genReport());
+  $('[data-act="copy"]').addEventListener("click",async()=>{
+    if(!allDone()){flash("请先完成全部 5 关闯关，才能复制学情报告。");return;}
+    const box=$('[data-report]');if(!box.value.trim()){genReport();}
+    await copyText(box.value,"✓ 学情报告已复制，打开学习通粘贴即可提交。");
+  });
+  $('[data-act="ai-copy"]').addEventListener("click",async()=>{
+    if(!allDone()){flash("请先完成全部 5 关闯关，才能复制 AI 追问词。");return;}
+    await copyText(aiPrompt(),"✓ AI 实践追问词已复制，粘贴到学习通 AI 实践环节即可开始追问。");
+  });
+}
+let flashT=0;function flash(msg){const s=$('[data-status]');s.textContent=msg;clearTimeout(flashT);flashT=setTimeout(()=>{s.textContent="";},3200);}
+
+/* ===== FULL-SCREEN DATA FILE + TEACHER VIEW ===== */
+function rpPanel(title,ok,desc){return `<div class="panel-item ${ok?"ok":"bad"}"><b>${title}</b><span>${desc}</span></div>`;}
+function reportPanels(){
+  const p1=S.explChoice[0]===1;
+  const p2ok=S.preds[1]!=="500";
+  const p3ok=S.explChoice[2]===1;
+  const p4ok=S.preds[3]==="50"&&S.explChoice[3]===1;
+  const p5ok=S.preds[4]==="long";
+  return [
+    rpPanel("知识掌握 · 电容充电特性",p1,p1?"✅ 正确：电容电压不能突变，按指数规律逐渐逼近稳态值。":"❌ 未理解电容电压不能突变、渐近逼近稳态，需回到第 1 关重看 uC 波形。"),
+    rpPanel("工程直觉 · 充电限流电阻",p2ok,p2ok?"✅ 正确：选择 50 kΩ，i(0⁺)=36 mA，安全慢储能。":"❌ 错误，你最初选择了 500 Ω，引发了设备烧毁警告（i(0⁺)=3.6 A）。"),
+    rpPanel("物理直觉 · 时间常数 τ = RC",p3ok,p3ok?"✅ 正确：τ 只由 R、C 决定，R 从 50 kΩ 换成 500 Ω，τ 由 1 s 变为 10 ms。":"❌ 未掌握 τ = RC 与电阻的关系，需回到第 3 关重看电阻切换对比。"),
+    rpPanel("安全极限 · 放电电阻选择",p4ok,p4ok?"✅ 正确：50 Ω（总阻 100 Ω）给出 20 A、τ=2 ms，可有效除颤。":"❌ 放电电阻选择或解释有误，电流不足以在 10 ms 内除颤。"),
+    rpPanel("复杂工况 · 阻抗突变",p5ok,p5ok?"✅ 正确，识别了电流变小、时间变长，需要阻抗补偿。":"❌ 未识别电流变小、时间变长，需重新观察同屏对比。")
+  ].join("");
+}
+function openReportModal(){
+  if(!allDone()){toast("请先完成五关闯关，才能生成数据档案。");return;}
+  const name=$('[data-field=name]').value.trim()||"某";
+  $('[data-rp-title]').textContent=`【${name}同学 - 闯关探究数据档案】`;
+  $('[data-rp-panels]').innerHTML=reportPanels();
+  $('[data-rp-raw]').value=genReport(false);
+  $('[data-report-modal]').classList.add("on");
+}
+function openTeacher(){
+  const n=S.done.filter(Boolean).length,rate=Math.round(n/5*100);
+  const wrong=LEVELS.map((lv,i)=>i).filter(i=>S.preds[i]&&S.preds[i]!==LEVELS[i].pred.correct);
+  $('[data-teacher-panels]').innerHTML=[
+    rpPanel("全班通关率（演示）",rate>=60,`${rate}% · 本机已完成 ${n}/5 关，真实班级数据需学习通后台同步。`),
+    rpPanel("典型错误统计",wrong.length===0,wrong.length===0?"预测失误：无。重点监控项：充电电阻 500 Ω 误选、τ 与电阻关系。":`预测失误集中在第 ${wrong.map(i=>i+1).join("、")} 关；高频错误：500 Ω 误选引发红屏报警。`),
+    rpPanel("课堂干预建议",n>=3,n>=3?"继续巡视：关注 τ=RC 与各关解释选择题正确率。":"建议喊停：回到预测与波形观察环节，先建立认知再放行。")
+  ].join("");
+  $('[data-teacher-modal]').classList.add("on");
+}
+function bindOverlay(){
+  document.addEventListener("click",async e=>{
+    if(!(e.target instanceof Element))return;
+    if(e.target.closest('[data-act="teacher"]'))openTeacher();
+    else if(e.target.closest('[data-act="teacher-close"]'))$('[data-teacher-modal]').classList.remove("on");
+    else if(e.target.closest('[data-act="rp-close"]'))$('[data-report-modal]').classList.remove("on");
+    else if(e.target.closest('[data-act="rp-ai"]')){
+      window.open("https://www.chaoxing.com/","_blank","noopener");
+      toast("已尝试打开学习通，请在 AI 实践环节粘贴追问词。");
+    }
+    else if(e.target.closest('[data-act="rp-copy"]')){
+      const btn=e.target.closest('[data-act="rp-copy"]');
+      const txt=$('[data-rp-raw]').value||genReport(false);
+      await copyText(txt,"✓ 已复制",'[data-rp-status]');
+      btn.textContent="✓ 已复制";
+      setTimeout(()=>{btn.textContent="📋 一键复制此报告";},2600);
+    }
+    else if(e.target.classList.contains("modal-mask"))e.target.classList.remove("on");
+  });
+}
+
+/* per-level prediction feedback */
+LEVELS[0].predFeedback="充电时电源接入左侧回路，右侧放电支路断开，人体不参与。";
+LEVELS[1].predFeedback="i(0⁺)=(2000−200)/R：500 Ω→3.6 A 危险；50 kΩ→36 mA 安全。";
+LEVELS[2].predFeedback="τ=RC=50×10³×20×10⁻⁶=1 s，与电压无关；过渡约 3~5τ。";
+LEVELS[3].predFeedback="R放=50 Ω 时 i(0⁺)=20 A、τ=2 ms，足以除颤；500 Ω 时仅 3.64 A，无效。";
+LEVELS[4].predFeedback="总阻变 200 Ω：τ=4 ms、i(0⁺)=10 A；需阻抗补偿维持除颤效果。";
+
+/* chart data for the salient "your prediction vs measured" contrast */
+LEVELS[0].chart={type:"path",title:"充电时的电流路径 · 预测 vs 实测",
+  predText:{"left":"左侧回路：电源 → 开关 → R充 → 电容 → 回电源","right":"右侧回路：电容 → R放 → 人体 → 回电容","both":"两条回路同时导通"},
+  actual:"左侧回路：电源 → 开关 → R充 → 电容 → 回电源（人体支路断开）",
+  gapHint:"开关在 t=0 只把电源接入左侧充电回路，右侧放电支路是断开的——所以此刻人体里没有电流。"};
+LEVELS[1].chart={type:"bar",metric:"接通瞬间电流 i(0⁺)",unit:"A",
+  predVals:{"500":3.6,"50000":0.036},
+  predLabels:{"500":"500 Ω → 3.6 A","50000":"50 kΩ → 36 mA"},
+  actualVal:3.6,actualLabel:"3.6 A",
+  gapHint:"接通瞬间电容近似短路，i(0⁺) = (2000−200)/500 = <b>3.6 A</b>——这么大的电流会拖垮便携电池、甚至烧毁电路。"};
+LEVELS[2].chart={type:"bar",metric:"时间常数 τ",unit:"s",
+  predVals:{"1s":1,"10ms":0.01,"100s":100},
+  predLabels:{"1s":"1 s","10ms":"10 ms","100s":"100 s"},
+  actualVal:1,actualLabel:"1 s",
+  gapHint:"τ = RC = 50 kΩ × 20 μF = <b>1 s</b>，只由 R 和 C 决定、与电压无关；过渡要 3~5τ，即 3~5 秒。"};
+LEVELS[3].chart={type:"bar",metric:"放电初始电流 i(0⁺)",unit:"A",
+  predVals:{"50":20,"500":3.64},
+  predLabels:{"50":"20 A","500":"3.64 A"},
+  actualVal:20,actualLabel:"20 A",
+  gapHint:"500 Ω 只有 2000/550 ≈ 3.64 A，达不到除颤阈值；实测 50 Ω（总阻 100 Ω）给出 <b>20 A</b>，才能在 10 ms 内有效除颤。"};
+LEVELS[4].chart={type:"bar",metric:"阻抗 150 Ω 时的时间常数 τ",unit:"s",
+  predVals:{"long":0.004,"short":0.001,"same":0.002},
+  predLabels:{"long":"4 ms","short":"1 ms","same":"2 ms"},
+  actualVal:0.004,actualLabel:"4 ms",
+  gapHint:"阻抗从 50 Ω 升到 150 Ω，总阻 100→200 Ω：τ 由 2 ms 增到 <b>4 ms</b>、电流从 20 A 减到 10 A——这正是需要阻抗补偿的原因。"};
+
+function contrastChart(i){
+  const lv=LEVELS[i],cfg=lv.chart;
+  if(!cfg||!S.preds[i])return "";
+  const ok=S.preds[i]===lv.pred.correct;
+  const head=`<div class="contrast-head"><span class="contrast-badge">${ok?"✔ 预测命中":"✘ 预测与实测不符"}</span>`+
+    `<span class="contrast-title">${cfg.type==="path"?(cfg.title||"路径对照"):(cfg.metric+" · 你的预测 vs 实测")}</span></div>`;
+  if(cfg.type==="path"){
+    const pred=cfg.predText[S.preds[i]]||predText(i);
+    return `<div class="contrast ${ok?"ok":""}">${head}<div class="contrast-body"><div class="cpath">`+
+      `<div class="cpath-row pred"><span class="cpath-ic">${ok?"✓":"✘"}</span><span>你的预测：${pred}</span></div>`+
+      `<div class="cpath-row actual"><span class="cpath-ic">✓</span><span>实测结果：${cfg.actual}</span></div>`+
+      `</div>${ok?"":`<div class="contrast-gap">${cfg.gapHint||""}</div>`}</div></div>`;
+  }
+  const pv=cfg.predVals[S.preds[i]],av=cfg.actualVal;
+  if(pv==null)return "";
+  const mx=Math.max(pv,av,1e-9);
+  const pw=Math.max(2,(pv/mx)*100),aw=Math.max(2,(av/mx)*100);
+  let ratio="";
+  if(!ok&&pv>0){const r=av/pv,t=r>=1?r:1/r;const times=t>=10?Math.round(t):t.toFixed(1);
+    ratio=`<span class="contrast-ratio">≈ ${times}×</span>`;}
+  else if(!ok&&pv===0){ratio=`<span class="contrast-ratio">由 0 到实测</span>`;}
+  return `<div class="contrast ${ok?"ok":""}">${head}<div class="contrast-body">`+
+    `<div class="crow pred"><span class="crow-label">你的预测</span><div class="crow-barwrap"><div class="crow-bar" data-w="${pw.toFixed(1)}"></div></div><span class="crow-val">${cfg.predLabels[S.preds[i]]}</span></div>`+
+    `<div class="crow actual"><span class="crow-label">实测结果</span><div class="crow-barwrap"><div class="crow-bar" data-w="${aw.toFixed(1)}"></div></div><span class="crow-val">${cfg.actualLabel}</span></div>`+
+    `${ok?"":`<div class="contrast-gap">${ratio}${cfg.gapHint||""}</div>`}</div></div>`;
+}
+function animateContrast(){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    $$('.contrast .crow-bar').forEach(b=>{b.style.width=b.dataset.w+"%";});
+  }));
+}
+
+buildCharges();buildScopeGrid();buildDuo();buildFullWave();bindControls();bindQuest();bindReport();bindChecklist();bindOverlay();
+applySetup(LEVELS[0]);goLevel(0);updateReportGate();paint();
+</script>
+</body></html>
